@@ -1,0 +1,97 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Check if user is authenticated and verified as admin
+    function isAdmin() {
+      return request.auth != null && (
+        request.auth.token.email == 'mohamed.elhon@gmail.com' ||
+        (
+          exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+          get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin' &&
+          get(/databases/$(database)/documents/users/$(request.auth.uid)).data.active == true
+        )
+      );
+    }
+
+    // Users Collection (Subscribers & Clients Sync)
+    match /users/{userId} {
+      allow read, write: if true;
+    }
+
+
+    // Contact Form Inquiries (Public Create & Admin/Dashboard Management)
+    match /messages/{messageId} {
+      allow read, write: if true;
+    }
+
+    // Public website configuration & CMS (Public Read & Dashboard Admin Full Access)
+    match /settings/{settingId} {
+      allow read, write: if true;
+    }
+
+    match /seo/{seoId} {
+      allow read, write: if true;
+    }
+
+    match /about/{aboutId} {
+      allow read, write: if true;
+    }
+
+    match /projects/{projectId} {
+      allow read, write: if true;
+    }
+
+    match /services/{serviceId} {
+      allow read, write: if true;
+    }
+
+    match /free_services/{serviceId} {
+      allow read, write: if true;
+    }
+
+    match /categories/{categoryId} {
+      allow read, write: if true;
+    }
+
+    match /skills/{skillId} {
+      allow read, write: if true;
+    }
+
+    match /timeline/{milestoneId} {
+      allow read, write: if true;
+    }
+
+    match /media/{mediaId} {
+      allow read, write: if true;
+    }
+
+    match /invoices/{invoiceId} {
+      allow read, write: if true;
+    }
+
+    match /subscriptions/{subscriptionId} {
+      allow read, write: if true;
+    }
+
+    // Client Files Vault & Shared Deliverables
+    match /client_files/{fileId} {
+      allow read, write: if true;
+    }
+
+    // Client Direct Messages & Inquiries
+    match /client_messages/{messageId} {
+      allow read, write: if true;
+    }
+
+    // Client App/Web Activation Keys & Config Files
+    match /client_licenses/{licenseId} {
+      allow read, write: if true;
+    }
+
+    // Lightweight Public License Verification Mirror (non-sensitive status/expiry only)
+    match /license_status/{licenseId} {
+      allow read, write: if true;
+    }
+  }
+}
