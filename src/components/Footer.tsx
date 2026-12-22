@@ -98,6 +98,7 @@ export const Footer: React.FC<FooterProps> = ({
           {[
             { id: 'home', label: t.nav.home },
             { id: 'work', label: t.nav.work },
+            { id: 'apps', label: language === 'ar' ? 'برامج وتطبيقات' : 'Apps & Software' },
             { id: 'services', label: t.nav.services },
             ...(settings?.freeServicesSection?.enabled !== false
               ? [{ id: 'free-services', label: t.nav.freeServices }]

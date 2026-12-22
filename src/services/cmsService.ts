@@ -33,6 +33,8 @@ import {
   ClientFile,
   ClientDirectMessage,
   ClientLicense,
+  AppCategory,
+  SoftwareAppItem,
 } from '../types';
 
 /**
@@ -90,6 +92,8 @@ const CLIENT_FILES_COL = 'client_files';
 const CLIENT_MESSAGES_COL = 'client_messages';
 const CLIENT_LICENSES_COL = 'client_licenses';
 const LICENSE_STATUS_COL = 'license_status';
+const APP_CATEGORIES_COL = 'app_categories';
+const SOFTWARE_APPS_COL = 'software_apps';
 
 // Local storage keys
 const LOCAL_PROJECTS_KEY = 'mg_portfolio_projects_cache_v2';
@@ -109,6 +113,8 @@ const LOCAL_INVOICES_KEY = 'mg_cms_invoices_data';
 const LOCAL_CLIENT_FILES_KEY = 'mg_cms_client_files_data';
 const LOCAL_CLIENT_MESSAGES_KEY = 'mg_cms_client_messages_data';
 const LOCAL_CLIENT_LICENSES_KEY = 'mg_cms_client_licenses_data';
+const LOCAL_APP_CATEGORIES_KEY = 'mg_cms_app_categories_data';
+const LOCAL_SOFTWARE_APPS_KEY = 'mg_cms_software_apps_data';
 const LOCAL_DELETED_TOMBSTONES_KEY = 'mg_portfolio_deleted_tombstones_v3';
 
 // Tombstones interface
@@ -218,6 +224,8 @@ const invoiceListeners = new Set<(invoices: Invoice[]) => void>();
 const clientFilesListeners = new Set<(files: ClientFile[]) => void>();
 const clientMessagesListeners = new Set<(messages: ClientDirectMessage[]) => void>();
 const clientLicensesListeners = new Set<(licenses: ClientLicense[]) => void>();
+const appCategoriesListeners = new Set<(categories: AppCategory[]) => void>();
+const softwareAppsListeners = new Set<(apps: SoftwareAppItem[]) => void>();
 
 export const cmsService = {
   // ==================== AUTO SEEDING ====================
@@ -2208,6 +2216,195 @@ export const cmsService = {
       await deleteDoc(doc(db, LICENSE_STATUS_COL, id));
     } catch (e) {
       console.warn('Firestore deleteClientLicense:', e);
+    }
+  },
+
+  // ==================== APP CATEGORIES (SOFTWARE & APPS SECTIONS) ====================
+  subscribeAppCategories(callback: (categories: AppCategory[]) => void): () => void {
+    appCategoriesListeners.add(callback);
+    const cached = getLocalItem<AppCategory[]>(LOCAL_APP_CATEGORIES_KEY, []);
+    callback(cached);
+
+    try {
+      const unsubscribe = onSnapshot(
+        collection(db, APP_CATEGORIES_COL),
+        (snapshot) => {
+          const list: AppCategory[] = [];
+          snapshot.forEach((d) => list.push({ id: d.id, ...(d.data() as any) }));
+          list.sort((a, b) => (a.sortOrder ?? 999) - (b.sortOrder ?? 999));
+          setLocalItem(LOCAL_APP_CATEGORIES_KEY, list);
+          callback(list);
+        },
+        (err) => {
+          console.warn('Firestore subscribeAppCategories error:', err);
+        }
+      );
+      return () => {
+        appCategoriesListeners.delete(callback);
+        unsubscribe();
+      };
+    } catch {
+      return () => {
+        appCategoriesListeners.delete(callback);
+      };
+    }
+  },
+
+  async saveAppCategory(category: AppCategory): Promise<void> {
+    const docId = category.id || `appcat-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`;
+    const now = new Date().toISOString();
+    const payload: AppCategory = {
+      ...category,
+      id: docId,
+      slug: (category.slug || docId).trim().toLowerCase().replace(/\s+/g, '-'),
+      published: category.published !== false,
+      sortOrder: typeof category.sortOrder === 'number' ? category.sortOrder : 0,
+      createdAt: category.createdAt || now,
+      updatedAt: now,
+    };
+
+    const current = getLocalItem<AppCategory[]>(LOCAL_APP_CATEGORIES_KEY, []);
+    const idx = current.findIndex((c) => c.id === docId);
+    const updated =
+      idx >= 0
+        ? current.map((c) => (c.id === docId ? payload : c))
+        : [...current, payload];
+    updated.sort((a, b) => (a.sortOrder ?? 999) - (b.sortOrder ?? 999));
+    setLocalItem(LOCAL_APP_CATEGORIES_KEY, updated);
+    appCategoriesListeners.forEach((fn) => fn(updated));
+
+    try {
+      const cleanPayload = sanitizeForFirestore(payload);
+      await setDoc(doc(db, APP_CATEGORIES_COL, docId), cleanPayload);
+    } catch (e) {
+      console.warn('Firestore saveAppCategory:', e);
+    }
+  },
+
+  async deleteAppCategory(id: string): Promise<void> {
+    const current = getLocalItem<AppCategory[]>(LOCAL_APP_CATEGORIES_KEY, []);
+    const updated = current.filter((c) => c.id !== id);
+    setLocalItem(LOCAL_APP_CATEGORIES_KEY, updated);
+    appCategoriesListeners.forEach((fn) => fn(updated));
+
+    try {
+      await deleteDoc(doc(db, APP_CATEGORIES_COL, id));
+    } catch (e) {
+      console.warn('Firestore deleteAppCategory:', e);
+    }
+  },
+
+  // ==================== SOFTWARE & APPS CATALOG ====================
+  subscribeSoftwareApps(callback: (apps: SoftwareAppItem[]) => void): () => void {
+    softwareAppsListeners.add(callback);
+    const cached = getLocalItem<SoftwareAppItem[]>(LOCAL_SOFTWARE_APPS_KEY, []);
+    callback(cached);
+
+    try {
+      const unsubscribe = onSnapshot(
+        collection(db, SOFTWARE_APPS_COL),
+        (snapshot) => {
+          const list: SoftwareAppItem[] = [];
+          snapshot.forEach((d) => list.push({ id: d.id, ...(d.data() as any) }));
+          list.sort((a, b) => {
+            const orderDiff = (a.sortOrder ?? 999) - (b.sortOrder ?? 999);
+            if (orderDiff !== 0) return orderDiff;
+            return new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime();
+          });
+          setLocalItem(LOCAL_SOFTWARE_APPS_KEY, list);
+          callback(list);
+        },
+        (err) => {
+          console.warn('Firestore subscribeSoftwareApps error:', err);
+        }
+      );
+      return () => {
+        softwareAppsListeners.delete(callback);
+        unsubscribe();
+      };
+    } catch {
+      return () => {
+        softwareAppsListeners.delete(callback);
+      };
+    }
+  },
+
+  async saveSoftwareApp(app: SoftwareAppItem): Promise<void> {
+    const docId = app.id || `app-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`;
+    const now = new Date().toISOString();
+    const payload: SoftwareAppItem = {
+      ...app,
+      id: docId,
+      published: app.published !== false,
+      featured: Boolean(app.featured),
+      downloadCount: typeof app.downloadCount === 'number' ? app.downloadCount : 0,
+      sortOrder: typeof app.sortOrder === 'number' ? app.sortOrder : 0,
+      iconUrl: app.iconUrl?.trim() || undefined,
+      coverUrl: app.coverUrl?.trim() || undefined,
+      downloadUrl: app.downloadUrl?.trim() || undefined,
+      demoUrl: app.demoUrl?.trim() || undefined,
+      version: app.version?.trim() || undefined,
+      fileSize: app.fileSize?.trim() || undefined,
+      createdAt: app.createdAt || now,
+      updatedAt: now,
+    };
+
+    const current = getLocalItem<SoftwareAppItem[]>(LOCAL_SOFTWARE_APPS_KEY, []);
+    const idx = current.findIndex((a) => a.id === docId);
+    const updated =
+      idx >= 0
+        ? current.map((a) => (a.id === docId ? payload : a))
+        : [payload, ...current];
+    updated.sort((a, b) => {
+      const orderDiff = (a.sortOrder ?? 999) - (b.sortOrder ?? 999);
+      if (orderDiff !== 0) return orderDiff;
+      return new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime();
+    });
+    setLocalItem(LOCAL_SOFTWARE_APPS_KEY, updated);
+    softwareAppsListeners.forEach((fn) => fn(updated));
+
+    try {
+      const cleanPayload = sanitizeForFirestore(payload);
+      await setDoc(doc(db, SOFTWARE_APPS_COL, docId), cleanPayload);
+    } catch (e) {
+      console.warn('Firestore saveSoftwareApp:', e);
+    }
+  },
+
+  async deleteSoftwareApp(id: string): Promise<void> {
+    const current = getLocalItem<SoftwareAppItem[]>(LOCAL_SOFTWARE_APPS_KEY, []);
+    const updated = current.filter((a) => a.id !== id);
+    setLocalItem(LOCAL_SOFTWARE_APPS_KEY, updated);
+    softwareAppsListeners.forEach((fn) => fn(updated));
+
+    try {
+      await deleteDoc(doc(db, SOFTWARE_APPS_COL, id));
+    } catch (e) {
+      console.warn('Firestore deleteSoftwareApp:', e);
+    }
+  },
+
+  async incrementSoftwareAppDownload(id: string): Promise<void> {
+    const current = getLocalItem<SoftwareAppItem[]>(LOCAL_SOFTWARE_APPS_KEY, []);
+    let nextCount = 1;
+    const updated = current.map((a) => {
+      if (a.id === id) {
+        nextCount = (a.downloadCount || 0) + 1;
+        return { ...a, downloadCount: nextCount };
+      }
+      return a;
+    });
+    setLocalItem(LOCAL_SOFTWARE_APPS_KEY, updated);
+    softwareAppsListeners.forEach((fn) => fn(updated));
+
+    try {
+      await setDoc(
+        doc(db, SOFTWARE_APPS_COL, id),
+        { downloadCount: nextCount, updatedAt: new Date().toISOString() },
+        { merge: true }
+      );
+    } catch (e) {
+      console.warn('Firestore incrementSoftwareAppDownload:', e);
     }
   },
 };

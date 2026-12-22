@@ -18,6 +18,8 @@ import {
   ClientFile,
   ClientDirectMessage,
   ClientLicense,
+  AppCategory,
+  SoftwareAppItem,
 } from '../types';
 import { cmsService } from '../services/cmsService';
 import { soundManager } from '../utils/soundEffects';
@@ -60,6 +62,8 @@ interface CmsContextType {
   clientFiles: ClientFile[];
   clientDirectMessages: ClientDirectMessage[];
   clientLicenses: ClientLicense[];
+  appCategories: AppCategory[];
+  softwareApps: SoftwareAppItem[];
   isLoading: boolean;
   isOnline: boolean;
   toasts: ToastMessage[];
@@ -117,6 +121,11 @@ interface CmsContextType {
   createClientLicense: (license: Omit<ClientLicense, 'id' | 'createdAt'> & { id?: string }) => Promise<string>;
   updateClientLicense: (id: string, data: Partial<ClientLicense>) => Promise<void>;
   deleteClientLicense: (id: string) => Promise<void>;
+  saveAppCategory: (category: AppCategory) => Promise<void>;
+  deleteAppCategory: (id: string) => Promise<void>;
+  saveSoftwareApp: (app: SoftwareAppItem) => Promise<void>;
+  deleteSoftwareApp: (id: string) => Promise<void>;
+  incrementSoftwareAppDownload: (id: string) => Promise<void>;
   refreshData: () => Promise<void>;
   resetToDefaults: () => Promise<void>;
 }
@@ -148,6 +157,8 @@ export const CmsProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [clientFiles, setClientFiles] = useState<ClientFile[]>([]);
   const [clientDirectMessages, setClientDirectMessages] = useState<ClientDirectMessage[]>([]);
   const [clientLicenses, setClientLicenses] = useState<ClientLicense[]>([]);
+  const [appCategories, setAppCategories] = useState<AppCategory[]>([]);
+  const [softwareApps, setSoftwareApps] = useState<SoftwareAppItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isOnline, setIsOnline] = useState<boolean>(() => typeof navigator !== 'undefined' ? navigator.onLine : true);
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
@@ -285,6 +296,8 @@ export const CmsProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     const unsubInvoices = cmsService.subscribeInvoices(setInvoices);
     const unsubClientFiles = cmsService.subscribeClientFiles(setClientFiles);
     const unsubClientLicenses = cmsService.subscribeClientLicenses(setClientLicenses);
+    const unsubAppCategories = cmsService.subscribeAppCategories(setAppCategories);
+    const unsubSoftwareApps = cmsService.subscribeSoftwareApps(setSoftwareApps);
 
     const unsubClientMessages = cmsService.subscribeClientDirectMessages((newClientMsgs) => {
       setClientDirectMessages(newClientMsgs);
@@ -381,6 +394,8 @@ export const CmsProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       unsubClientFiles();
       unsubClientMessages();
       unsubClientLicenses();
+      unsubAppCategories();
+      unsubSoftwareApps();
     };
   }, [soundEnabled]);
 
@@ -635,6 +650,32 @@ export const CmsProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     showToast('تم حذف كود التفعيل', 'info');
   };
 
+  const saveAppCategory = async (category: AppCategory) => {
+    await cmsService.saveAppCategory(category);
+    showToast('تم حفظ قسم البرامج والتطبيقات بنجاح', 'success');
+  };
+
+  const deleteAppCategory = async (id: string) => {
+    setAppCategories((prev) => prev.filter((c) => c.id !== id));
+    await cmsService.deleteAppCategory(id);
+    showToast('تم حذف القسم بنجاح', 'info');
+  };
+
+  const saveSoftwareApp = async (app: SoftwareAppItem) => {
+    await cmsService.saveSoftwareApp(app);
+    showToast('تم حفظ البرنامج / التطبيق بنجاح', 'success');
+  };
+
+  const deleteSoftwareApp = async (id: string) => {
+    setSoftwareApps((prev) => prev.filter((a) => a.id !== id));
+    await cmsService.deleteSoftwareApp(id);
+    showToast('تم حذف البرنامج / التطبيق', 'info');
+  };
+
+  const incrementSoftwareAppDownload = async (id: string) => {
+    await cmsService.incrementSoftwareAppDownload(id);
+  };
+
   const refreshData = async () => {
     const p = await cmsService.getProjects();
     setProjects(p);
@@ -664,6 +705,8 @@ export const CmsProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         clientFiles,
         clientDirectMessages,
         clientLicenses,
+        appCategories,
+        softwareApps,
         isLoading,
         isOnline,
         toasts,
@@ -713,6 +756,11 @@ export const CmsProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         createClientLicense,
         updateClientLicense,
         deleteClientLicense,
+        saveAppCategory,
+        deleteAppCategory,
+        saveSoftwareApp,
+        deleteSoftwareApp,
+        incrementSoftwareAppDownload,
         refreshData,
         resetToDefaults,
       }}

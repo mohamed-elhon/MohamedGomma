@@ -11,6 +11,7 @@ import { ProjectExplorer } from './components/ProjectExplorer';
 import { HomeQuickLinks } from './components/HomeQuickLinks';
 import { InteractiveServices } from './components/InteractiveServices';
 import { FreeServicesSection } from './components/FreeServicesSection';
+import { AppsCatalogPage } from './components/AppsCatalogPage';
 import { AboutMe } from './components/AboutMe';
 import { ContactSection } from './components/ContactSection';
 import { Footer } from './components/Footer';
@@ -38,11 +39,12 @@ const ClientDashboardModal = lazy(() =>
   import('./components/client/ClientDashboardModal').then((m) => ({ default: m.ClientDashboardModal }))
 );
 
-type PageId = 'home' | 'work' | 'services' | 'free-services' | 'contact';
+type PageId = 'home' | 'work' | 'apps' | 'services' | 'free-services' | 'contact';
 
 const normalizePageId = (raw: string): PageId => {
   const clean = raw.replace(/^#/, '').split('?')[0].trim().toLowerCase();
   if (clean === 'work' || clean === 'projects') return 'work';
+  if (clean === 'apps' || clean === 'software' || clean === 'downloads') return 'apps';
   if (clean === 'services') return 'services';
   if (clean === 'free-services') return 'free-services';
   if (clean === 'contact') return 'contact';
@@ -561,6 +563,13 @@ function MainAppContent() {
                 mode="page"
                 language={language}
                 onContactClick={() => handleNavigate('contact')}
+              />
+            )}
+
+            {activeSection === 'apps' && (
+              <AppsCatalogPage
+                language={language}
+                onRequestApp={handleSelectService}
               />
             )}
 

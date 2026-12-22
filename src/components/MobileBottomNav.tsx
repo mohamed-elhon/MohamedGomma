@@ -1,5 +1,5 @@
 import React from 'react';
-import { Home, Briefcase, Sparkles, Gift, Send } from 'lucide-react';
+import { Home, Briefcase, AppWindow, Sparkles, Gift, Send } from 'lucide-react';
 import { Language } from '../types';
 import { translations } from '../data/translations';
 import { useCms } from '../context/CmsContext';
@@ -25,6 +25,7 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
   const items = [
     { id: 'home', label: t.nav.home, icon: Home },
     { id: 'work', label: t.nav.work, icon: Briefcase },
+    { id: 'apps', label: language === 'ar' ? 'التطبيقات' : 'Apps', icon: AppWindow },
     { id: 'services', label: t.nav.services, icon: Sparkles },
     ...(isFreeServicesEnabled
       ? [{ id: 'free-services', label: language === 'ar' ? 'المجانية' : 'Free', icon: Gift }]

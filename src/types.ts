@@ -811,3 +811,45 @@ export interface ClientLicense {
   updatedAt?: string;
 }
 
+export type AppPlatform = 'android' | 'web' | 'windows' | 'ios' | 'cross';
+export type AppPricingType = 'free' | 'paid' | 'freemium';
+
+export interface AppCategory {
+  id: string;
+  slug: string;
+  name: { ar: string; en: string };
+  description?: { ar: string; en: string };
+  sortOrder?: number;
+  published?: boolean;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface SoftwareAppItem {
+  id: string;
+  name: { ar: string; en: string };
+  shortDescription: { ar: string; en: string };
+  description?: { ar: string; en: string };
+  categoryId: string;
+  platform: AppPlatform;
+  version?: string;
+  fileSize?: string;
+  pricingType: AppPricingType;
+  price?: number;
+  currency?: string;
+  iconUrl?: string;
+  coverUrl?: string;
+  downloadUrl?: string;
+  demoUrl?: string;
+  features?: {
+    ar: string[];
+    en: string[];
+  };
+  requirements?: { ar: string; en: string };
+  downloadCount?: number;
+  featured?: boolean;
+  published?: boolean;
+  sortOrder?: number;
+  createdAt: string;
+  updatedAt?: string;
+}

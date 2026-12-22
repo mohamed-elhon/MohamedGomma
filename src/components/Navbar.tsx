@@ -43,6 +43,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   const navLinks = [
     { id: 'home', label: t.nav.home },
     { id: 'work', label: t.nav.work },
+    { id: 'apps', label: language === 'ar' ? 'برامج وتطبيقات' : 'Apps & Software' },
     { id: 'services', label: t.nav.services },
     ...(isFreeServicesEnabled
       ? [{ id: 'free-services', label: t.nav.freeServices || (language === 'ar' ? 'الخدمات المجانية' : 'Free Services') }]

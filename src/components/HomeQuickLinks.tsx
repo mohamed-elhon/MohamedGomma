@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowLeft, ArrowRight, Briefcase, Gift, Layers, Mail } from 'lucide-react';
+import { AppWindow, ArrowLeft, ArrowRight, Briefcase, Gift, Layers, Mail } from 'lucide-react';
 import { Language } from '../types';
 import { useCms } from '../context/CmsContext';
 
@@ -12,7 +12,7 @@ export const HomeQuickLinks: React.FC<HomeQuickLinksProps> = ({
   language,
   onNavigate,
 }) => {
-  const { settings, projects, services, freeServices } = useCms();
+  const { settings, projects, services, freeServices, softwareApps, appCategories } = useCms();
   const isAr = language === 'ar';
   const ArrowIcon = isAr ? ArrowLeft : ArrowRight;
 
@@ -20,6 +20,8 @@ export const HomeQuickLinks: React.FC<HomeQuickLinksProps> = ({
   const activeProjectsCount = (projects || []).filter((p) => p.published !== false).length;
   const activeFreeCount = (freeServices || []).filter((s) => s.published !== false).length;
   const activeServicesCount = (services || []).filter((s) => s.published !== false).length;
+  const activeAppsCount = (softwareApps || []).filter((a) => a.published !== false).length;
+  const activeAppCatsCount = (appCategories || []).filter((c) => c.published !== false).length;
 
   const cards = [
     {
@@ -30,6 +32,19 @@ export const HomeQuickLinks: React.FC<HomeQuickLinksProps> = ({
       desc: isAr
         ? `تصفح ${activeProjectsCount} مشروعاً مع فلاتر التصنيفات والبحث السريع.`
         : `Browse all ${activeProjectsCount} projects with category filters & search.`,
+    },
+    {
+      id: 'apps',
+      icon: AppWindow,
+      accent: 'text-indigo-600 dark:text-indigo-400 bg-indigo-500/10 border-indigo-500/20',
+      title: isAr ? 'برامج وتطبيقات' : 'Software & Apps',
+      desc: isAr
+        ? activeAppsCount > 0
+          ? `${activeAppsCount} برنامج وتطبيق موزعة على ${activeAppCatsCount || 1} أقسام مع تحميل مباشر.`
+          : 'دليل البرامج والتطبيقات المصنفة حسب الأقسام مع روابط التحميل المباشر.'
+        : activeAppsCount > 0
+          ? `${activeAppsCount} apps & programs across ${activeAppCatsCount || 1} sections.`
+          : 'Browse categorized software and mobile/web apps with direct downloads.',
     },
     {
       id: 'services',
@@ -68,7 +83,7 @@ export const HomeQuickLinks: React.FC<HomeQuickLinksProps> = ({
     <section className="py-8 sm:py-12 max-w-7xl mx-auto px-4 sm:px-6">
       <div
         className={`grid grid-cols-1 sm:grid-cols-2 ${
-          cards.length === 4 ? 'lg:grid-cols-4' : 'lg:grid-cols-3'
+          cards.length >= 5 ? 'lg:grid-cols-5' : cards.length === 4 ? 'lg:grid-cols-4' : 'lg:grid-cols-3'
         } gap-3.5 sm:gap-4`}
       >
         {cards.map((card) => {

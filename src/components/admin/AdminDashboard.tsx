@@ -34,6 +34,7 @@ import {
   Sun,
   Moon,
   KeyRound,
+  AppWindow,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useCms } from '../../context/CmsContext';
@@ -55,6 +56,7 @@ import { MessagesView } from './views/MessagesView';
 import { SettingsView } from './views/SettingsView';
 import { SubscribersView } from './views/SubscribersView';
 import { LicensesView } from './views/LicensesView';
+import { AppsManagerView } from './views/AppsManagerView';
 import { AdminToasts } from './AdminToasts';
 
 interface AdminDashboardProps {
@@ -72,6 +74,7 @@ export type AdminTab =
   | 'project-edit'
   | 'subscribers'
   | 'licenses'
+  | 'apps'
   | 'categories'
   | 'services'
   | 'free-services'
@@ -91,6 +94,7 @@ const getInitialAdminTab = (): AdminTab => {
         'overview',
         'subscribers',
         'licenses',
+        'apps',
         'projects',
         'project-new',
         'project-edit',
@@ -134,6 +138,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     subscriptions,
     invoices,
     clientLicenses,
+    softwareApps,
     settings,
     isLoading,
     isOnline,
@@ -227,6 +232,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       icon: KeyRound,
       badge: clientLicenses.length > 0 ? clientLicenses.length.toString() : undefined,
       badgeColor: 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30',
+    },
+    {
+      id: 'apps' as AdminTab,
+      labelAr: 'البرامج والتطبيقات',
+      labelEn: 'Software & Apps',
+      icon: AppWindow,
+      badge: softwareApps.length > 0 ? softwareApps.length.toString() : undefined,
+      badgeColor: 'bg-indigo-500/20 text-indigo-300 border border-indigo-500/30',
     },
     {
       id: 'projects' as AdminTab,
@@ -775,6 +788,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
             {activeTab === 'subscribers' && <SubscribersView language={language} />}
             {activeTab === 'licenses' && <LicensesView language={language} />}
+            {activeTab === 'apps' && <AppsManagerView language={language} />}
             {activeTab === 'categories' && <CategoriesView language={language} />}
             {activeTab === 'services' && <ServicesView language={language} />}
             {activeTab === 'free-services' && <FreeServicesView language={language} />}

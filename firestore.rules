@@ -93,5 +93,15 @@ service cloud.firestore {
     match /license_status/{licenseId} {
       allow read, write: if true;
     }
+
+    // Software & Apps Catalog Categories
+    match /app_categories/{categoryId} {
+      allow read, write: if true;
+    }
+
+    // Software & Apps Catalog Items
+    match /software_apps/{appId} {
+      allow read, write: if true;
+    }
   }
 }
