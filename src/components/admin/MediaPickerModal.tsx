@@ -206,7 +206,7 @@ export const MediaPickerModal: React.FC<MediaPickerModalProps> = ({
                     {filteredMedia.map((asset) => (
                       <div
                         key={asset.id}
-                        className="group relative rounded-2xl bg-[#08090B] border border-white/5 overflow-hidden aspect-video cursor-pointer hover:border-indigo-500/50 transition-all"
+                        className="group relative rounded-2xl bg-[#08090B] border border-white/5 overflow-hidden aspect-video cursor-pointer hover:border-indigo-500/50 transition-all flex items-center justify-center p-1.5"
                         onClick={() => {
                           onSelectImage(asset.url);
                           onClose();
@@ -215,7 +215,7 @@ export const MediaPickerModal: React.FC<MediaPickerModalProps> = ({
                         <img
                           src={asset.url}
                           alt={asset.name}
-                          className="w-full h-full object-cover group-hover:scale-105 transition-transform"
+                          className="w-full h-full object-contain group-hover:scale-[1.03] transition-transform"
                           loading="lazy"
                         />
                         <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex flex-col justify-between p-2">

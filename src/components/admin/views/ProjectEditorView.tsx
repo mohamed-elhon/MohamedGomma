@@ -16,9 +16,15 @@ import {
   Link2,
   FileText,
   Check,
+  Upload,
+  Loader2,
+  ChevronLeft,
+  ChevronRight,
+  Images,
 } from 'lucide-react';
 import { useCms } from '../../../context/CmsContext';
 import { cmsService } from '../../../services/cmsService';
+import { uploadFileToPhpHost } from '../../../services/uploaderService';
 import { Project, Language, ProjectCategory } from '../../../types';
 import { MediaPickerModal } from '../MediaPickerModal';
 import { ConfirmDialog } from '../ConfirmDialog';
@@ -34,13 +40,13 @@ export const ProjectEditorView: React.FC<ProjectEditorViewProps> = ({
   language,
   onBack,
 }) => {
-  const { projects, categories, showToast } = useCms();
+  const { projects, categories, settings, showToast } = useCms();
   const isAr = language === 'ar';
   const isEditing = !!project?.id;
 
   // Form State
   const [formData, setFormData] = useState<Project>(() => {
-    if (project) return { ...project };
+    if (project) return { ...project, gallery: Array.isArray(project.gallery) ? [...project.gallery] : [] };
     const maxOrder = projects.reduce((max, p) => Math.max(max, p.sortOrder ?? 0), projects.length);
     return {
       id: `proj-${Date.now()}`,
@@ -75,10 +81,79 @@ export const ProjectEditorView: React.FC<ProjectEditorViewProps> = ({
   const [activeTab, setActiveTab] = useState<'basic' | 'casestudy' | 'media' | 'links'>('basic');
   const [caseStudyStep, setCaseStudyStep] = useState<'challenge' | 'concept' | 'design' | 'development' | 'result'>('challenge');
   const [techInput, setTechInput] = useState('');
+  const [galleryInput, setGalleryInput] = useState('');
+  const [isUploadingGallery, setIsUploadingGallery] = useState(false);
   const [isMediaModalOpen, setIsMediaModalOpen] = useState(false);
   const [mediaTarget, setMediaTarget] = useState<'cover' | 'gallery'>('cover');
   const [isSaving, setIsSaving] = useState(false);
   const [showDiscardDialog, setShowDiscardDialog] = useState(false);
+
+  const handleAddGalleryUrl = () => {
+    const cleanUrl = galleryInput.trim();
+    if (!cleanUrl) return;
+    setFormData((prev) => {
+      const existing = prev.gallery || [];
+      if (existing.includes(cleanUrl)) return prev;
+      return { ...prev, gallery: [...existing, cleanUrl] };
+    });
+    setGalleryInput('');
+  };
+
+  const handleUploadGalleryFiles = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files: File[] = e.target.files ? Array.from(e.target.files) : [];
+    if (files.length === 0) return;
+    setIsUploadingGallery(true);
+    try {
+      const uploadedUrls: string[] = [];
+      for (const file of files) {
+        const result = await uploadFileToPhpHost(file, settings?.uploadServer);
+        if (result?.url) uploadedUrls.push(result.url);
+      }
+      if (uploadedUrls.length > 0) {
+        setFormData((prev) => {
+          const existing = prev.gallery || [];
+          const merged = [...existing];
+          uploadedUrls.forEach((url) => {
+            if (!merged.includes(url)) merged.push(url);
+          });
+          return { ...prev, gallery: merged };
+        });
+        showToast(
+          isAr
+            ? `تم رفع ${uploadedUrls.length} صورة وإضافتها للمعرض بنجاح`
+            : `Uploaded ${uploadedUrls.length} image(s) to gallery`,
+          'success'
+        );
+      }
+    } catch {
+      showToast(
+        isAr ? 'تعذر رفع بعض الصور، يمكنك لصق الروابط مباشرة أو الاختيار من المكتبة' : 'Upload failed, please paste URLs or use Media Picker',
+        'error'
+      );
+    } finally {
+      setIsUploadingGallery(false);
+      e.target.value = '';
+    }
+  };
+
+  const handleRemoveGalleryImage = (index: number) => {
+    setFormData((prev) => ({
+      ...prev,
+      gallery: (prev.gallery || []).filter((_, i) => i !== index),
+    }));
+  };
+
+  const handleMoveGalleryImage = (index: number, direction: -1 | 1) => {
+    setFormData((prev) => {
+      const list = [...(prev.gallery || [])];
+      const nextIndex = index + direction;
+      if (nextIndex < 0 || nextIndex >= list.length) return prev;
+      const temp = list[index];
+      list[index] = list[nextIndex];
+      list[nextIndex] = temp;
+      return { ...prev, gallery: list };
+    });
+  };
 
   const handleAddTech = () => {
     if (!techInput.trim()) return;
@@ -130,6 +205,10 @@ export const ProjectEditorView: React.FC<ProjectEditorViewProps> = ({
 
     const finalImage = formData.image?.trim() || 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?q=80&w=1000&auto=format&fit=crop';
 
+    const cleanGallery = Array.from(
+      new Set((formData.gallery || []).map((u) => (u || '').trim()).filter((u) => u && u !== finalImage))
+    );
+
     const projectToSave: Project = {
       ...formData,
       title: {
@@ -139,6 +218,7 @@ export const ProjectEditorView: React.FC<ProjectEditorViewProps> = ({
       category: formData.category || 'web',
       categoryLabel: finalCategoryLabel,
       image: finalImage,
+      gallery: cleanGallery,
       year: formData.year || `${new Date().getFullYear()}`,
       status: formData.status?.ar ? formData.status : { ar: 'مكتمل ونشط', en: 'Live & Active' },
     };
@@ -539,11 +619,11 @@ export const ProjectEditorView: React.FC<ProjectEditorViewProps> = ({
                   {isAr ? 'تغيير' : 'Change'}
                 </button>
               </div>
-              <div className="aspect-video rounded-2xl bg-[#08090B] border border-white/10 overflow-hidden relative">
+              <div className="aspect-video rounded-2xl bg-[#08090B] border border-white/10 overflow-hidden relative flex items-center justify-center p-1.5">
                 <img
                   src={formData.image}
                   alt="Cover"
-                  className="w-full h-full object-cover"
+                  className="w-full h-full object-contain"
                 />
               </div>
             </div>
@@ -681,9 +761,146 @@ export const ProjectEditorView: React.FC<ProjectEditorViewProps> = ({
               </button>
             </div>
 
-            <div className="aspect-video max-w-md rounded-2xl bg-[#111318] border border-white/10 overflow-hidden">
-              <img src={formData.image} alt="Preview" className="w-full h-full object-cover" />
+            <div className="aspect-video max-w-md rounded-2xl bg-[#08090B] border border-white/10 overflow-hidden flex items-center justify-center p-1.5">
+              <img src={formData.image} alt="Preview" className="w-full h-full object-contain" />
             </div>
+          </div>
+
+          {/* Multi-Image Project Gallery */}
+          <div className="p-5 rounded-2xl bg-[#08090B] border border-white/5 space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <h3 className="text-xs font-bold text-white flex items-center gap-2">
+                  <Images className="w-4 h-4 text-indigo-400" />
+                  <span>
+                    {isAr
+                      ? `صور إضافية للمشروع (${(formData.gallery || []).length})`
+                      : `Additional Project Images (${(formData.gallery || []).length})`}
+                  </span>
+                </h3>
+                <p className="text-[11px] text-[#9297A3] mt-0.5">
+                  {isAr
+                    ? 'يمكن للزائر التقليب بين صورة الغلاف وهذه الصور عند فتح تفاصيل المشروع.'
+                    : 'Visitors can browse and flip through the cover image and these gallery screenshots in the project details modal.'}
+                </p>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <label className="cursor-pointer px-3.5 py-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-white text-xs font-semibold transition-colors flex items-center gap-1.5 shrink-0">
+                  {isUploadingGallery ? (
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  ) : (
+                    <Upload className="w-3.5 h-3.5" />
+                  )}
+                  <span>{isAr ? 'رفع صور' : 'Upload Images'}</span>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    multiple
+                    className="hidden"
+                    onChange={handleUploadGalleryFiles}
+                  />
+                </label>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMediaTarget('gallery');
+                    setIsMediaModalOpen(true);
+                  }}
+                  className="px-3.5 py-2 rounded-xl bg-indigo-600/90 hover:bg-indigo-500 text-white text-xs font-bold transition-colors flex items-center gap-1.5 shrink-0"
+                >
+                  <ImageIcon className="w-3.5 h-3.5" />
+                  <span>{isAr ? 'من المكتبة' : 'From Library'}</span>
+                </button>
+              </div>
+            </div>
+
+            {/* Add by URL */}
+            <div className="flex items-center gap-2">
+              <input
+                type="url"
+                dir="ltr"
+                value={galleryInput}
+                onChange={(e) => setGalleryInput(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    e.preventDefault();
+                    handleAddGalleryUrl();
+                  }
+                }}
+                placeholder="https://example.com/screenshot.png"
+                className="flex-1 px-3.5 py-2.5 rounded-xl bg-[#111318] border border-white/10 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-indigo-500 font-mono"
+              />
+              <button
+                type="button"
+                onClick={handleAddGalleryUrl}
+                className="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition-colors flex items-center gap-1.5 shrink-0"
+              >
+                <Plus className="w-4 h-4" />
+                <span>{isAr ? 'إضافة رابط' : 'Add URL'}</span>
+              </button>
+            </div>
+
+            {/* Gallery Grid */}
+            {(formData.gallery || []).length > 0 ? (
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 pt-1">
+                {(formData.gallery || []).map((imgUrl, idx) => (
+                  <div
+                    key={`${imgUrl}-${idx}`}
+                    className="rounded-xl bg-[#111318] border border-white/10 overflow-hidden flex flex-col"
+                  >
+                    <div className="aspect-video bg-[#08090B] flex items-center justify-center p-1.5 relative">
+                      <img
+                        src={imgUrl}
+                        alt={`Gallery ${idx + 1}`}
+                        className="w-full h-full object-contain"
+                        loading="lazy"
+                      />
+                      <span className="absolute top-1.5 start-1.5 px-1.5 py-0.5 rounded bg-black/75 text-[10px] font-mono text-zinc-200">
+                        #{idx + 1}
+                      </span>
+                    </div>
+                    <div className="p-2 flex items-center justify-between gap-1 border-t border-white/5">
+                      <div className="flex items-center gap-1">
+                        <button
+                          type="button"
+                          onClick={() => handleMoveGalleryImage(idx, -1)}
+                          disabled={idx === 0}
+                          title={isAr ? 'تحريك للخلف' : 'Move earlier'}
+                          className="p-1 rounded-lg bg-white/5 hover:bg-white/10 text-zinc-300 disabled:opacity-30 transition-colors"
+                        >
+                          {isAr ? <ChevronRight className="w-3.5 h-3.5" /> : <ChevronLeft className="w-3.5 h-3.5" />}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleMoveGalleryImage(idx, 1)}
+                          disabled={idx === (formData.gallery || []).length - 1}
+                          title={isAr ? 'تحريك للأمام' : 'Move later'}
+                          className="p-1 rounded-lg bg-white/5 hover:bg-white/10 text-zinc-300 disabled:opacity-30 transition-colors"
+                        >
+                          {isAr ? <ChevronLeft className="w-3.5 h-3.5" /> : <ChevronRight className="w-3.5 h-3.5" />}
+                        </button>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => handleRemoveGalleryImage(idx)}
+                        title={isAr ? 'حذف الصورة' : 'Remove image'}
+                        className="p-1 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 transition-colors"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className="rounded-xl border border-dashed border-white/10 py-6 px-4 text-center text-xs text-zinc-500">
+                {isAr
+                  ? 'لم يتم إضافة صور إضافية بعد. أضف روابط صور أو ارفع لقطات شاشة ليتمكن الزائر من التقليب بينها.'
+                  : 'No additional images yet. Paste image URLs or upload screenshots to enable gallery browsing.'}
+              </div>
+            )}
           </div>
         </div>
       )}
@@ -767,6 +984,12 @@ export const ProjectEditorView: React.FC<ProjectEditorViewProps> = ({
         onSelectImage={(url) => {
           if (mediaTarget === 'cover') {
             setFormData((prev) => ({ ...prev, image: url }));
+          } else {
+            setFormData((prev) => {
+              const existing = prev.gallery || [];
+              if (existing.includes(url)) return prev;
+              return { ...prev, gallery: [...existing, url] };
+            });
           }
         }}
         language={language}

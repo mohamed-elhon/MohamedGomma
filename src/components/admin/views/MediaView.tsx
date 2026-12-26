@@ -189,13 +189,13 @@ export const MediaView: React.FC<MediaViewProps> = ({ language }) => {
               className="rounded-2xl bg-[#111318] border border-white/5 overflow-hidden flex flex-col justify-between group hover:border-indigo-500/30 transition-all shadow-lg"
             >
               <div
-                className="aspect-video bg-[#08090B] overflow-hidden relative cursor-pointer"
+                className="aspect-video bg-[#08090B] overflow-hidden relative cursor-pointer flex items-center justify-center p-1.5"
                 onClick={() => setPreviewAsset(asset)}
               >
                 <img
                   src={asset.url}
                   alt={asset.name}
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform"
+                  className="w-full h-full object-contain group-hover:scale-[1.03] transition-transform"
                   loading="lazy"
                 />
                 <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">

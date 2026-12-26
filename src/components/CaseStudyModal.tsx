@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { Project, Language } from '../types';
 import { translations } from '../data/translations';
+import { ImageGalleryCarousel } from './ImageGalleryCarousel';
 
 interface CaseStudyModalProps {
   project: Project | null;
@@ -212,18 +213,14 @@ export const CaseStudyModal: React.FC<CaseStudyModalProps> = ({
               </div>
             </div>
 
-            {/* Project Image Banner */}
-            <div className="relative rounded-2xl overflow-hidden aspect-video bg-slate-100 dark:bg-[#08090B] border border-slate-200 dark:border-white/10">
-              <img
-                src={project.image}
-                alt={project.title[language]}
-                className="w-full h-full object-cover protected-image select-none"
-                loading="lazy"
-                draggable={false}
-                onContextMenu={(e) => e.preventDefault()}
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-slate-900/30 dark:from-[#0E1015] via-transparent to-transparent opacity-80 pointer-events-none" />
-            </div>
+            {/* Project Image Gallery / Banner */}
+            <ImageGalleryCarousel
+              images={[project.image, ...(project.gallery || [])].filter(Boolean)}
+              alt={project.title?.[language] || project.title?.ar || project.title?.en || ''}
+              language={language}
+              protectedImage
+              maxHeightClass="max-h-[460px]"
+            />
 
             {/* Editorial 5-Step Case Study Navigator */}
             <div className="space-y-4 pt-2">

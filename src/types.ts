@@ -839,6 +839,7 @@ export interface SoftwareAppItem {
   currency?: string;
   iconUrl?: string;
   coverUrl?: string;
+  gallery?: string[];
   downloadUrl?: string;
   demoUrl?: string;
   features?: {

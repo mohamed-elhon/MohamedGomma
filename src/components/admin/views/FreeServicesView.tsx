@@ -736,31 +736,30 @@ export const FreeServicesView: React.FC<FreeServicesViewProps> = ({ language }) 
                 className="group relative bg-[#111318] rounded-2xl border border-white/10 hover:border-emerald-500/40 transition-all duration-300 flex flex-col overflow-hidden shadow-lg hover:shadow-emerald-950/20"
               >
                 {/* Service Image Banner */}
-                <div className="relative h-44 w-full overflow-hidden bg-zinc-900 border-b border-white/10">
+                <div className="relative h-48 w-full overflow-hidden bg-[#08090B] border-b border-white/10 flex items-center justify-center p-2">
                   <img
                     src={srv.image}
                     alt={srv.title[language] || srv.title.ar}
-                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                    className="w-full h-full object-contain transition-transform duration-500 group-hover:scale-[1.03]"
                     loading="lazy"
                     onError={(e) => {
                       (e.target as HTMLImageElement).src =
                         'https://images.unsplash.com/photo-1460925895917-afdab827c52f?q=80&w=900&auto=format&fit=crop';
                     }}
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#111318] via-transparent to-black/40" />
 
                   {/* Top floating Badges */}
-                  <div className="absolute top-3 start-3 flex items-center gap-1.5 flex-wrap">
+                  <div className="absolute top-2.5 start-2.5 flex items-center gap-1.5 flex-wrap">
                     {getPricingBadge(srv.pricingType)}
                     {srv.badge && (srv.badge[language] || srv.badge.ar) && (
-                      <span className="px-2 py-0.5 rounded-md text-[11px] font-bold bg-white/20 backdrop-blur-md text-white border border-white/20">
+                      <span className="px-2 py-0.5 rounded-md text-[11px] font-bold bg-black/75 backdrop-blur-md text-white border border-white/15">
                         {srv.badge[language] || srv.badge.ar}
                       </span>
                     )}
                   </div>
 
                   {/* Status Indicator */}
-                  <div className="absolute top-3 end-3">{getStatusBadge(srv.status)}</div>
+                  <div className="absolute top-2.5 end-2.5">{getStatusBadge(srv.status)}</div>
 
                   {/* Icon badge floating on edge */}
                   <div className="absolute -bottom-3 start-4 w-9 h-9 rounded-xl bg-[#08090B] border border-white/20 flex items-center justify-center text-emerald-400 shadow-md">
@@ -1445,11 +1444,11 @@ export const FreeServicesView: React.FC<FreeServicesViewProps> = ({ language }) 
 
                       {/* Live Image Box */}
                       {formData.image && (
-                        <div className="relative w-full h-48 rounded-xl overflow-hidden border border-white/10 bg-zinc-900">
+                        <div className="relative w-full h-52 rounded-xl overflow-hidden border border-white/10 bg-[#08090B] flex items-center justify-center p-2">
                           <img
                             src={formData.image}
                             alt="Service preview"
-                            className="w-full h-full object-cover"
+                            className="w-full h-full object-contain"
                             onError={(e) => {
                               (e.target as HTMLImageElement).src =
                                 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?q=80&w=900&auto=format&fit=crop';
@@ -1768,25 +1767,24 @@ export const FreeServicesView: React.FC<FreeServicesViewProps> = ({ language }) 
 
                     <div className="w-full max-w-md bg-[#111318] rounded-2xl border border-emerald-500/40 overflow-hidden shadow-2xl">
                       {/* Image Banner */}
-                      <div className="relative h-44 w-full bg-zinc-900">
+                      <div className="relative h-48 w-full bg-[#08090B] border-b border-white/10 flex items-center justify-center p-2">
                         <img
                           src={
                             formData.image ||
                             'https://images.unsplash.com/photo-1460925895917-afdab827c52f?q=80&w=900&auto=format&fit=crop'
                           }
                           alt="preview"
-                          className="w-full h-full object-cover"
+                          className="w-full h-full object-contain"
                         />
-                        <div className="absolute inset-0 bg-gradient-to-t from-[#111318] via-transparent to-black/40" />
-                        <div className="absolute top-3 start-3 flex items-center gap-1.5">
+                        <div className="absolute top-2.5 start-2.5 flex items-center gap-1.5">
                           {getPricingBadge(formData.pricingType)}
                           {formData.badge?.ar && (
-                            <span className="px-2 py-0.5 rounded-md text-[11px] font-bold bg-white/20 backdrop-blur-md text-white border border-white/20">
+                            <span className="px-2 py-0.5 rounded-md text-[11px] font-bold bg-black/75 backdrop-blur-md text-white border border-white/15">
                               {formData.badge.ar}
                             </span>
                           )}
                         </div>
-                        <div className="absolute top-3 end-3">{getStatusBadge(formData.status)}</div>
+                        <div className="absolute top-2.5 end-2.5">{getStatusBadge(formData.status)}</div>
                       </div>
 
                       <div className="p-5">

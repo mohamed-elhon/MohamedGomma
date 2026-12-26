@@ -54,7 +54,7 @@ export const PWAInstallBanner: React.FC<PWAInstallBannerProps> = ({
             <img
               src="/pwa-192x192.png"
               alt="App Icon"
-              className="w-full h-full object-cover rounded-[10px] bg-[#08090B]"
+              className="w-full h-full object-contain rounded-[10px] bg-[#08090B]"
               onError={(e) => {
                 (e.target as HTMLImageElement).src = '/icon.svg';
               }}

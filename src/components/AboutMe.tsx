@@ -150,12 +150,12 @@ export const AboutMe: React.FC<AboutMeProps> = ({
             <div className="absolute top-0 right-0 w-48 h-48 bg-emerald-600/10 dark:bg-emerald-600/15 rounded-full blur-3xl pointer-events-none" />
 
             {/* Profile Avatar Showcase */}
-            <div className="relative rounded-2xl overflow-hidden aspect-square mb-4 bg-slate-100 dark:bg-[#08090B] border border-slate-200 dark:border-white/10 flex items-center justify-center group shadow-inner">
+            <div className="relative rounded-2xl overflow-hidden aspect-square mb-4 bg-slate-100 dark:bg-[#08090B] border border-slate-200 dark:border-white/10 flex items-center justify-center p-1 group shadow-inner">
               <img
                 src={avatarUrl}
                 alt="Mohamed Gomaa"
                 referrerPolicy="no-referrer"
-                className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500"
+                className="w-full h-full object-contain group-hover:scale-[1.03] transition-transform duration-500"
                 loading="lazy"
                 onError={(e) => {
                   (e.target as HTMLElement).style.display = 'none';

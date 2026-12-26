@@ -340,11 +340,11 @@ export const ProjectsView: React.FC<ProjectsViewProps> = ({
                   </div>
 
                   {/* Thumbnail */}
-                  <div className="w-16 h-12 rounded-xl bg-[#08090B] border border-white/10 overflow-hidden shrink-0">
+                  <div className="w-16 h-12 rounded-xl bg-[#08090B] border border-white/10 overflow-hidden shrink-0 flex items-center justify-center p-0.5">
                     <img
                       src={project.image}
                       alt={project.title?.ar || project.title?.en || ''}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform"
+                      className="w-full h-full object-contain group-hover:scale-105 transition-transform"
                       loading="lazy"
                     />
                   </div>

@@ -91,7 +91,7 @@ export const PWAInstallModal: React.FC<PWAInstallModalProps> = ({
                   <img
                     src="/pwa-192x192.png"
                     alt="MG Studio App Icon"
-                    className="w-full h-full object-cover rounded-xl bg-[#08090B]"
+                    className="w-full h-full object-contain rounded-xl bg-[#08090B]"
                     onError={(e) => {
                       // Fallback to SVG if PNG fails
                       (e.target as HTMLImageElement).src = '/icon.svg';

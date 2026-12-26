@@ -17,6 +17,7 @@ import {
   ExternalLink,
   SlidersHorizontal,
   Star,
+  Images,
 } from 'lucide-react';
 
 interface ProjectExplorerProps {
@@ -326,8 +327,8 @@ export const ProjectExplorer: React.FC<ProjectExplorerProps> = ({
                   onClick={() => setActiveProject(project)}
                   className="w-full rounded-2xl bg-white dark:bg-[#111318] border border-slate-200 dark:border-white/5 hover:border-emerald-500/40 overflow-hidden flex flex-col justify-between glass-card-hover group shadow-xs dark:shadow-none cursor-pointer transition-all"
                 >
-                  {/* Compact Card Media Banner */}
-                  <div className="relative h-40 sm:h-44 overflow-hidden bg-slate-100 dark:bg-[#08090B]">
+                  {/* Card Media Banner (Full Image Display) */}
+                  <div className="relative h-48 sm:h-52 overflow-hidden bg-slate-100 dark:bg-[#08090B] border-b border-slate-200/70 dark:border-white/5 flex items-center justify-center p-2">
                     <img
                       src={project.image || FALLBACK_IMAGE}
                       alt={
@@ -336,7 +337,7 @@ export const ProjectExplorer: React.FC<ProjectExplorerProps> = ({
                         project.title?.en ||
                         ''
                       }
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 protected-image select-none"
+                      className="w-full h-full object-contain group-hover:scale-[1.03] transition-transform duration-500 protected-image select-none"
                       loading="lazy"
                       referrerPolicy="no-referrer"
                       draggable={false}
@@ -373,7 +374,15 @@ export const ProjectExplorer: React.FC<ProjectExplorerProps> = ({
                       </span>
                     </div>
 
-                    <div className="absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-slate-900/50 dark:from-[#111318] to-transparent pointer-events-none" />
+                    {/* Multi-Image Indicator */}
+                    {Array.isArray(project.gallery) && project.gallery.filter(Boolean).length > 0 && (
+                      <div className="absolute bottom-2.5 end-2.5">
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-slate-900/80 dark:bg-black/75 backdrop-blur-md text-white text-[10px] font-bold border border-white/15">
+                          <Images className="w-3 h-3 text-emerald-300" />
+                          <span>{1 + project.gallery.filter((u) => u && u !== project.image).length}</span>
+                        </span>
+                      </div>
+                    )}
                   </div>
 
                   {/* Compact Card Content */}

@@ -281,48 +281,47 @@ export const FreeServicesSection: React.FC<FreeServicesSectionProps> = ({
                 className="group relative bg-white dark:bg-[#0e1015] rounded-3xl border border-slate-200 dark:border-white/10 hover:border-emerald-500/40 transition-all duration-500 flex flex-col overflow-hidden shadow-sm dark:shadow-xl hover:shadow-xl hover:shadow-emerald-950/20"
               >
                 {/* Hero Image & Floating Tags */}
-                <div className="relative h-48 w-full overflow-hidden bg-slate-100 dark:bg-zinc-900 border-b border-slate-200 dark:border-white/10">
+                <div className="relative h-52 w-full overflow-hidden bg-slate-100 dark:bg-[#08090B] border-b border-slate-200 dark:border-white/10 flex items-center justify-center p-2">
                   <img
                     src={service.image}
                     alt={service.title[language] || service.title.ar}
-                    className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+                    className="w-full h-full object-contain transition-transform duration-500 group-hover:scale-[1.03]"
                     loading="lazy"
                     onError={(e) => {
                       (e.target as HTMLImageElement).src =
                         'https://images.unsplash.com/photo-1460925895917-afdab827c52f?q=80&w=900&auto=format&fit=crop';
                     }}
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-slate-900/60 dark:from-[#0e1015] via-transparent to-black/60" />
 
                   {/* Top Floating Badges */}
-                  <div className="absolute top-3.5 start-3.5 flex items-center gap-2 flex-wrap">
+                  <div className="absolute top-3 start-3 flex items-center gap-2 flex-wrap">
                     {getPricingBadge(service.pricingType)}
                     {service.badge?.[language] && (
-                      <span className="px-2.5 py-1 rounded-full text-[11px] font-bold bg-white/20 backdrop-blur-md text-white border border-white/20">
+                      <span className="px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-900/80 backdrop-blur-md text-white border border-white/15">
                         {service.badge[language]}
                       </span>
                     )}
                   </div>
 
                   {/* Status Indicator */}
-                  <div className="absolute top-3.5 end-3.5">
+                  <div className="absolute top-3 end-3">
                     {getStatusBadge(service.status, service.statusNote)}
-                  </div>
-
-                  {/* Icon badge floating */}
-                  <div className="absolute -bottom-4 start-5 w-11 h-11 rounded-2xl bg-white dark:bg-[#07080a] border-2 border-emerald-500/40 flex items-center justify-center text-emerald-600 dark:text-emerald-400 shadow-xl group-hover:rotate-6 transition-transform">
-                    <IconComponent className="w-5 h-5" />
                   </div>
                 </div>
 
                 {/* Card Content Body */}
-                <div className="p-6 pt-7 flex-1 flex flex-col justify-between">
+                <div className="p-6 flex-1 flex flex-col justify-between">
                   <div>
-                    {/* Category Label */}
-                    <div className="flex items-center justify-between mb-2">
-                      <span className="text-[11px] font-extrabold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider">
-                        {service.categoryLabel?.[language] || service.categoryLabel?.ar || 'أدوات مجانية'}
-                      </span>
+                    {/* Category Label & Service Icon */}
+                    <div className="flex items-center justify-between gap-2 mb-2.5">
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <div className="w-8 h-8 rounded-xl bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-600 dark:text-emerald-400 shrink-0">
+                          <IconComponent className="w-4 h-4" />
+                        </div>
+                        <span className="text-[11px] font-extrabold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider truncate">
+                          {service.categoryLabel?.[language] || service.categoryLabel?.ar || 'أدوات مجانية'}
+                        </span>
+                      </div>
                       {service.highlightNotice?.[language] && (
                         <span className="text-[11px] font-semibold text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-500/10 px-2 py-0.5 rounded-md border border-amber-200 dark:border-amber-500/20">
                           {service.highlightNotice[language]}
@@ -410,39 +409,38 @@ export const FreeServicesSection: React.FC<FreeServicesSectionProps> = ({
               exit={{ opacity: 0, scale: 0.95 }}
               className="relative w-full max-w-2xl bg-white dark:bg-[#0e1015] rounded-3xl border border-slate-200 dark:border-white/10 shadow-2xl overflow-hidden my-8 text-slate-900 dark:text-white"
             >
-              {/* Modal Image Header */}
-              <div className="relative h-60 w-full bg-slate-100 dark:bg-zinc-900">
+              {/* Modal Image Header (Full Uncropped Image) */}
+              <div className="relative w-full bg-slate-100 dark:bg-[#08090B] border-b border-slate-200 dark:border-white/10 flex items-center justify-center p-3">
                 <img
                   src={selectedService.image}
                   alt={selectedService.title[language] || selectedService.title.ar}
-                  className="w-full h-full object-cover"
+                  className="w-full max-h-[380px] h-auto object-contain rounded-xl"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-slate-900/60 dark:from-[#0e1015] via-black/40 to-black/60" />
 
                 <button
                   onClick={() => setSelectedService(null)}
-                  className="absolute top-4 end-4 p-2 rounded-full bg-black/60 text-white hover:bg-white/20 transition-colors cursor-pointer"
+                  className="absolute top-3 end-3 p-2 rounded-full bg-black/65 text-white hover:bg-black/85 transition-colors cursor-pointer"
                 >
                   <X className="w-5 h-5 text-white" />
                 </button>
+              </div>
 
-                <div className="absolute top-4 start-4 flex items-center gap-2">
+              {/* Modal Title & Badges Header */}
+              <div className="px-6 pt-5 pb-2 space-y-2">
+                <div className="flex items-center gap-2 flex-wrap">
                   {getPricingBadge(selectedService.pricingType)}
                   {getStatusBadge(selectedService.status, selectedService.statusNote)}
-                </div>
-
-                <div className="absolute bottom-4 start-6 end-6">
-                  <span className="text-xs font-extrabold text-emerald-400 uppercase tracking-wider">
+                  <span className="text-xs font-extrabold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider">
                     {selectedService.categoryLabel?.[language] || 'أدوات مجانية'}
                   </span>
-                  <h3 className="text-2xl font-black text-white mt-1">
-                    {selectedService.title[language] || selectedService.title.ar}
-                  </h3>
                 </div>
+                <h3 className="text-2xl font-black text-slate-900 dark:text-white">
+                  {selectedService.title[language] || selectedService.title.ar}
+                </h3>
               </div>
 
               {/* Modal Body */}
-              <div className="p-6 space-y-5">
+              <div className="px-6 pb-6 pt-3 space-y-5">
                 <div>
                   <h4 className="text-xs font-extrabold text-slate-500 dark:text-zinc-400 uppercase tracking-wider mb-2">
                     {isAr ? 'عن الخدمة وكيفية الاستفادة منها:' : 'About this Service:'}

@@ -2341,6 +2341,9 @@ export const cmsService = {
       sortOrder: typeof app.sortOrder === 'number' ? app.sortOrder : 0,
       iconUrl: app.iconUrl?.trim() || undefined,
       coverUrl: app.coverUrl?.trim() || undefined,
+      gallery: Array.isArray(app.gallery)
+        ? Array.from(new Set(app.gallery.map((u) => (u || '').trim()).filter(Boolean)))
+        : [],
       downloadUrl: app.downloadUrl?.trim() || undefined,
       demoUrl: app.demoUrl?.trim() || undefined,
       version: app.version?.trim() || undefined,

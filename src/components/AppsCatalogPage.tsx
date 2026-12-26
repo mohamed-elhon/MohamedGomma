@@ -13,9 +13,13 @@ import {
   AppWindow,
   FolderOpen,
   MessageSquare,
+  Images,
 } from 'lucide-react';
 import { AppCategory, AppPlatform, AppPricingType, Language, SoftwareAppItem } from '../types';
 import { useCms } from '../context/CmsContext';
+import { ImageGalleryCarousel } from './ImageGalleryCarousel';
+
+const DEFAULT_APP_ICON_URL = 'https://store.hea-eg.com/upload/ert0d.png';
 
 interface AppsCatalogPageProps {
   language: Language;
@@ -186,13 +190,17 @@ export const AppsCatalogPage: React.FC<AppsCatalogPageProps> = ({
   };
 
   const renderAppCard = (app: SoftwareAppItem) => {
-    const PlatformIcon = getPlatformIcon(app.platform);
     const cat = categoryMap.get(app.categoryId);
     const title = isAr ? app.name.ar : app.name.en || app.name.ar;
     const summary = isAr
       ? app.shortDescription.ar
       : app.shortDescription.en || app.shortDescription.ar;
     const catName = cat ? (isAr ? cat.name.ar : cat.name.en || cat.name.ar) : null;
+    const appImages = Array.from(
+      new Set([app.coverUrl, ...(app.gallery || [])].map((u) => (u || '').trim()).filter(Boolean))
+    );
+    const cardPreviewImage = appImages[0];
+    const resolvedIconUrl = app.iconUrl?.trim() || DEFAULT_APP_ICON_URL;
 
     const metaItems = [
       isAr ? PLATFORM_LABELS[app.platform].ar : PLATFORM_LABELS[app.platform].en,
@@ -207,25 +215,37 @@ export const AppsCatalogPage: React.FC<AppsCatalogPageProps> = ({
         onClick={() => setActiveApp(app)}
         className="group cursor-pointer rounded-2xl bg-white dark:bg-[#111318] border border-slate-200 dark:border-white/[0.08] hover:border-indigo-500/40 dark:hover:border-indigo-400/40 transition-all duration-200 overflow-hidden flex flex-col"
       >
-        {app.coverUrl && (
-          <div className="relative h-40 w-full overflow-hidden bg-slate-100 dark:bg-[#08090B] border-b border-slate-200/80 dark:border-white/[0.06]">
+        {cardPreviewImage && (
+          <div className="relative h-48 w-full overflow-hidden bg-slate-100 dark:bg-[#08090B] border-b border-slate-200/80 dark:border-white/[0.06] flex items-center justify-center p-2">
             <img
-              src={app.coverUrl}
+              src={cardPreviewImage}
               alt={title}
               loading="lazy"
-              className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
+              className="w-full h-full object-contain group-hover:scale-[1.03] transition-transform duration-300"
             />
+            {appImages.length > 1 && (
+              <span className="absolute bottom-2.5 end-2.5 inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-slate-900/80 dark:bg-black/75 backdrop-blur-md text-white text-[10px] font-bold border border-white/15">
+                <Images className="w-3 h-3 text-indigo-300" />
+                <span>{appImages.length}</span>
+              </span>
+            )}
           </div>
         )}
 
         <div className="p-5 flex-1 flex flex-col">
           <div className="flex items-start gap-3.5">
-            <div className="w-12 h-12 rounded-xl bg-slate-100 dark:bg-[#181B22] border border-slate-200 dark:border-white/[0.08] flex items-center justify-center shrink-0 overflow-hidden">
-              {app.iconUrl ? (
-                <img src={app.iconUrl} alt={title} className="w-full h-full object-cover" />
-              ) : (
-                <PlatformIcon className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
-              )}
+            <div className="w-12 h-12 rounded-xl bg-slate-100 dark:bg-[#181B22] border border-slate-200 dark:border-white/[0.08] flex items-center justify-center shrink-0 overflow-hidden p-1">
+              <img
+                src={resolvedIconUrl}
+                alt={title}
+                className="w-full h-full object-contain"
+                onError={(e) => {
+                  const img = e.currentTarget;
+                  if (img.src !== DEFAULT_APP_ICON_URL) {
+                    img.src = DEFAULT_APP_ICON_URL;
+                  }
+                }}
+              />
             </div>
 
             <div className="min-w-0 flex-1">
@@ -487,7 +507,18 @@ export const AppsCatalogPage: React.FC<AppsCatalogPageProps> = ({
       )}
 
       {/* App Details Modal */}
-      {activeApp && (
+      {activeApp && (() => {
+        const modalImages = Array.from(
+          new Set(
+            [activeApp.coverUrl, ...(activeApp.gallery || [])]
+              .map((u) => (u || '').trim())
+              .filter(Boolean)
+          )
+        );
+        const modalIconUrl = activeApp.iconUrl?.trim() || DEFAULT_APP_ICON_URL;
+        const hasModalImages = modalImages.length > 0;
+
+        return (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm"
           onClick={() => setActiveApp(null)}
@@ -496,39 +527,42 @@ export const AppsCatalogPage: React.FC<AppsCatalogPageProps> = ({
             onClick={(e) => e.stopPropagation()}
             className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl bg-white dark:bg-[#111318] border border-slate-200 dark:border-white/10 shadow-2xl"
           >
-            {activeApp.coverUrl && (
-              <div className="relative h-52 w-full bg-slate-100 dark:bg-[#08090B] border-b border-slate-200 dark:border-white/10">
-                <img
-                  src={activeApp.coverUrl}
-                  alt={isAr ? activeApp.name.ar : activeApp.name.en}
-                  className="w-full h-full object-cover"
+            {hasModalImages && (
+              <div className="p-3 sm:p-4 border-b border-slate-200 dark:border-white/10 bg-slate-50/70 dark:bg-[#0B0D12]">
+                <ImageGalleryCarousel
+                  images={modalImages}
+                  alt={isAr ? activeApp.name.ar : activeApp.name.en || activeApp.name.ar}
+                  language={language}
+                  maxHeightClass="max-h-[400px]"
+                  topRightOverlay={
+                    <button
+                      type="button"
+                      onClick={() => setActiveApp(null)}
+                      className="p-2 rounded-xl bg-black/65 hover:bg-black/85 text-white transition-colors cursor-pointer"
+                      aria-label={isAr ? 'إغلاق' : 'Close'}
+                    >
+                      <X className="w-4 h-4" />
+                    </button>
+                  }
                 />
-                <button
-                  type="button"
-                  onClick={() => setActiveApp(null)}
-                  className="absolute top-3 end-3 p-2 rounded-xl bg-black/60 hover:bg-black/80 text-white transition-colors"
-                  aria-label={isAr ? 'إغلاق' : 'Close'}
-                >
-                  <X className="w-4 h-4" />
-                </button>
               </div>
             )}
 
             <div className="p-6 space-y-6">
               <div className="flex items-start justify-between gap-4">
                 <div className="flex items-start gap-4">
-                  <div className="w-14 h-14 rounded-2xl bg-slate-100 dark:bg-[#181B22] border border-slate-200 dark:border-white/10 flex items-center justify-center shrink-0 overflow-hidden">
-                    {activeApp.iconUrl ? (
-                      <img
-                        src={activeApp.iconUrl}
-                        alt={isAr ? activeApp.name.ar : activeApp.name.en}
-                        className="w-full h-full object-cover"
-                      />
-                    ) : (
-                      React.createElement(getPlatformIcon(activeApp.platform), {
-                        className: 'w-6 h-6 text-indigo-600 dark:text-indigo-400',
-                      })
-                    )}
+                  <div className="w-14 h-14 rounded-2xl bg-slate-100 dark:bg-[#181B22] border border-slate-200 dark:border-white/10 flex items-center justify-center shrink-0 overflow-hidden p-1">
+                    <img
+                      src={modalIconUrl}
+                      alt={isAr ? activeApp.name.ar : activeApp.name.en}
+                      className="w-full h-full object-contain"
+                      onError={(e) => {
+                        const img = e.currentTarget;
+                        if (img.src !== DEFAULT_APP_ICON_URL) {
+                          img.src = DEFAULT_APP_ICON_URL;
+                        }
+                      }}
+                    />
                   </div>
                   <div>
                     <h2 className="text-xl font-black text-slate-900 dark:text-white">
@@ -568,7 +602,7 @@ export const AppsCatalogPage: React.FC<AppsCatalogPageProps> = ({
                   </div>
                 </div>
 
-                {!activeApp.coverUrl && (
+                {!hasModalImages && (
                   <button
                     type="button"
                     onClick={() => setActiveApp(null)}
@@ -674,7 +708,8 @@ export const AppsCatalogPage: React.FC<AppsCatalogPageProps> = ({
             </div>
           </div>
         </div>
-      )}
+        );
+      })()}
     </section>
   );
 };

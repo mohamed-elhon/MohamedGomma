@@ -17,6 +17,10 @@ import {
   ExternalLink,
   Loader2,
   Sparkles,
+  Images,
+  Image as ImageIcon,
+  ChevronLeft,
+  ChevronRight,
 } from 'lucide-react';
 import {
   AppCategory,
@@ -28,6 +32,9 @@ import {
 import { useCms } from '../../../context/CmsContext';
 import { uploadFileToPhpHost } from '../../../services/uploaderService';
 import { ConfirmDialog } from '../ConfirmDialog';
+import { MediaPickerModal } from '../MediaPickerModal';
+
+const DEFAULT_APP_ICON_URL = 'https://store.hea-eg.com/upload/ert0d.png';
 
 interface AppsManagerViewProps {
   language: Language;
@@ -98,6 +105,7 @@ const createEmptyAppForm = (defaultCategoryId: string): SoftwareAppItem => ({
   currency: 'EGP',
   iconUrl: '',
   coverUrl: '',
+  gallery: [],
   downloadUrl: '',
   demoUrl: '',
   features: { ar: [], en: [] },
@@ -143,8 +151,10 @@ export const AppsManagerView: React.FC<AppsManagerViewProps> = ({ language }) =>
   const [appForm, setAppForm] = useState<SoftwareAppItem>(() => createEmptyAppForm(''));
   const [featuresArText, setFeaturesArText] = useState('');
   const [featuresEnText, setFeaturesEnText] = useState('');
+  const [galleryInput, setGalleryInput] = useState('');
   const [isSavingApp, setIsSavingApp] = useState(false);
-  const [uploadingField, setUploadingField] = useState<'icon' | 'cover' | 'file' | null>(null);
+  const [uploadingField, setUploadingField] = useState<'icon' | 'cover' | 'gallery' | 'file' | null>(null);
+  const [mediaPickerTarget, setMediaPickerTarget] = useState<'icon' | 'cover' | 'gallery' | null>(null);
 
   // Category Modal State
   const [isCatModalOpen, setIsCatModalOpen] = useState(false);
@@ -195,6 +205,7 @@ export const AppsManagerView: React.FC<AppsManagerViewProps> = ({ language }) =>
     setAppForm(createEmptyAppForm(defaultCat));
     setFeaturesArText('');
     setFeaturesEnText('');
+    setGalleryInput('');
     setIsAppModalOpen(true);
   };
 
@@ -202,6 +213,7 @@ export const AppsManagerView: React.FC<AppsManagerViewProps> = ({ language }) =>
     setAppForm({
       ...createEmptyAppForm(app.categoryId || sortedCategories[0]?.id || ''),
       ...app,
+      gallery: Array.isArray(app.gallery) ? [...app.gallery] : [],
       name: { ar: app.name?.ar || '', en: app.name?.en || '' },
       shortDescription: {
         ar: app.shortDescription?.ar || '',
@@ -218,7 +230,75 @@ export const AppsManagerView: React.FC<AppsManagerViewProps> = ({ language }) =>
     });
     setFeaturesArText((app.features?.ar || []).join('\n'));
     setFeaturesEnText((app.features?.en || []).join('\n'));
+    setGalleryInput('');
     setIsAppModalOpen(true);
+  };
+
+  const handleAddGalleryUrl = () => {
+    const cleanUrl = galleryInput.trim();
+    if (!cleanUrl) return;
+    setAppForm((prev) => {
+      const existing = prev.gallery || [];
+      if (existing.includes(cleanUrl)) return prev;
+      return { ...prev, gallery: [...existing, cleanUrl] };
+    });
+    setGalleryInput('');
+  };
+
+  const handleRemoveGalleryImage = (index: number) => {
+    setAppForm((prev) => ({
+      ...prev,
+      gallery: (prev.gallery || []).filter((_, i) => i !== index),
+    }));
+  };
+
+  const handleMoveGalleryImage = (index: number, direction: -1 | 1) => {
+    setAppForm((prev) => {
+      const list = [...(prev.gallery || [])];
+      const nextIndex = index + direction;
+      if (nextIndex < 0 || nextIndex >= list.length) return prev;
+      const temp = list[index];
+      list[index] = list[nextIndex];
+      list[nextIndex] = temp;
+      return { ...prev, gallery: list };
+    });
+  };
+
+  const handleUploadGalleryFiles = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files: File[] = e.target.files ? Array.from(e.target.files) : [];
+    if (files.length === 0) return;
+    setUploadingField('gallery');
+    try {
+      const uploadedUrls: string[] = [];
+      for (const file of files) {
+        const result = await uploadFileToPhpHost(file, settings?.uploadServer);
+        if (result?.url) uploadedUrls.push(result.url);
+      }
+      if (uploadedUrls.length > 0) {
+        setAppForm((prev) => {
+          const existing = prev.gallery || [];
+          const merged = [...existing];
+          uploadedUrls.forEach((url) => {
+            if (!merged.includes(url)) merged.push(url);
+          });
+          return { ...prev, gallery: merged };
+        });
+        showToast(
+          isAr
+            ? `تم رفع ${uploadedUrls.length} صورة وإضافتها للمعرض`
+            : `Uploaded ${uploadedUrls.length} image(s) to gallery`,
+          'success'
+        );
+      }
+    } catch {
+      showToast(
+        isAr ? 'تعذر رفع الصور، يمكنك لصق الرابط يدوياً' : 'Upload failed, please paste URLs directly',
+        'error'
+      );
+    } finally {
+      setUploadingField(null);
+      e.target.value = '';
+    }
   };
 
   const handleUploadAsset = async (
@@ -293,6 +373,13 @@ export const AppsManagerView: React.FC<AppsManagerViewProps> = ({ language }) =>
           ar: parsedFeaturesAr,
           en: parsedFeaturesEn.length > 0 ? parsedFeaturesEn : parsedFeaturesAr,
         },
+        gallery: Array.from(
+          new Set(
+            (appForm.gallery || [])
+              .map((u) => (u || '').trim())
+              .filter((u) => u && u !== (appForm.coverUrl || '').trim())
+          )
+        ),
         price: appForm.pricingType === 'free' ? 0 : Number(appForm.price || 0),
       };
 
@@ -571,12 +658,18 @@ export const AppsManagerView: React.FC<AppsManagerViewProps> = ({ language }) =>
                   >
                     <div>
                       <div className="flex items-start gap-3">
-                        <div className="w-12 h-12 rounded-xl bg-[#08090B] border border-white/10 flex items-center justify-center shrink-0 overflow-hidden">
-                          {app.iconUrl ? (
-                            <img src={app.iconUrl} alt={app.name.ar} className="w-full h-full object-cover" />
-                          ) : (
-                            <AppWindow className="w-5 h-5 text-indigo-400" />
-                          )}
+                        <div className="w-12 h-12 rounded-xl bg-[#08090B] border border-white/10 flex items-center justify-center shrink-0 overflow-hidden p-1">
+                          <img
+                            src={app.iconUrl?.trim() || DEFAULT_APP_ICON_URL}
+                            alt={app.name.ar}
+                            className="w-full h-full object-contain"
+                            onError={(e) => {
+                              const img = e.currentTarget;
+                              if (img.src !== DEFAULT_APP_ICON_URL) {
+                                img.src = DEFAULT_APP_ICON_URL;
+                              }
+                            }}
+                          />
                         </div>
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center justify-between gap-2">
@@ -1123,17 +1216,28 @@ export const AppsManagerView: React.FC<AppsManagerViewProps> = ({ language }) =>
 
               {/* Icon & Cover Uploads */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-xs font-semibold text-zinc-300 mb-1.5">
+                <div className="space-y-2">
+                  <label className="block text-xs font-semibold text-zinc-300">
                     {isAr ? 'أيقونة التطبيق (رابط أو رفع صورة)' : 'App Icon URL'}
                   </label>
                   <div className="flex gap-2">
+                    <div className="w-10 h-10 rounded-xl bg-[#08090B] border border-white/10 flex items-center justify-center shrink-0 overflow-hidden p-1">
+                      <img
+                        src={appForm.iconUrl?.trim() || DEFAULT_APP_ICON_URL}
+                        alt="Icon preview"
+                        className="w-full h-full object-contain"
+                        onError={(e) => {
+                          const img = e.currentTarget;
+                          if (img.src !== DEFAULT_APP_ICON_URL) img.src = DEFAULT_APP_ICON_URL;
+                        }}
+                      />
+                    </div>
                     <input
                       type="text"
                       dir="ltr"
                       value={appForm.iconUrl || ''}
                       onChange={(e) => setAppForm((prev) => ({ ...prev, iconUrl: e.target.value }))}
-                      placeholder="https://..."
+                      placeholder={DEFAULT_APP_ICON_URL}
                       className="flex-1 px-3 py-2.5 rounded-xl bg-[#08090B] border border-white/10 text-xs text-white focus:outline-none focus:border-indigo-500"
                     />
                     <label className="cursor-pointer inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-xs font-semibold text-white shrink-0">
@@ -1151,11 +1255,16 @@ export const AppsManagerView: React.FC<AppsManagerViewProps> = ({ language }) =>
                       />
                     </label>
                   </div>
+                  <p className="text-[11px] text-zinc-500">
+                    {isAr
+                      ? 'عند تركه فارغاً يتم استخدام الأيقونة الافتراضية تلقائياً.'
+                      : 'Default icon is used automatically when left blank.'}
+                  </p>
                 </div>
 
-                <div>
-                  <label className="block text-xs font-semibold text-zinc-300 mb-1.5">
-                    {isAr ? 'صورة الغلاف / لقطة شاشة (اختياري)' : 'Cover Image URL'}
+                <div className="space-y-2">
+                  <label className="block text-xs font-semibold text-zinc-300">
+                    {isAr ? 'صورة الغلاف الرئيسية (اختياري)' : 'Main Cover Image URL (Optional)'}
                   </label>
                   <div className="flex gap-2">
                     <input
@@ -1180,8 +1289,155 @@ export const AppsManagerView: React.FC<AppsManagerViewProps> = ({ language }) =>
                         onChange={(e) => handleUploadAsset('cover', e)}
                       />
                     </label>
+                    <button
+                      type="button"
+                      onClick={() => setMediaPickerTarget('cover')}
+                      title={isAr ? 'اختيار من المكتبة' : 'Pick from library'}
+                      className="px-2.5 py-2.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-zinc-200 shrink-0"
+                    >
+                      <ImageIcon className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                  {appForm.coverUrl && (
+                    <div className="h-24 rounded-xl bg-[#08090B] border border-white/10 flex items-center justify-center p-1.5 overflow-hidden">
+                      <img
+                        src={appForm.coverUrl}
+                        alt="Cover preview"
+                        className="w-full h-full object-contain"
+                      />
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {/* Additional Screenshots / Gallery */}
+              <div className="p-4 rounded-2xl bg-[#08090B] border border-white/10 space-y-3">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <div>
+                    <h4 className="text-xs font-bold text-white flex items-center gap-2">
+                      <Images className="w-4 h-4 text-indigo-400" />
+                      <span>
+                        {isAr
+                          ? `صور إضافية ولقطات شاشة (${(appForm.gallery || []).length})`
+                          : `Additional Screenshots (${(appForm.gallery || []).length})`}
+                      </span>
+                    </h4>
+                    <p className="text-[11px] text-zinc-400 mt-0.5">
+                      {isAr
+                        ? 'أضف أكثر من صورة ليتمكن المستخدم من التقليب بينها عند فتح تفاصيل البرنامج.'
+                        : 'Add multiple images so users can browse and flip through screenshots in app details.'}
+                    </p>
+                  </div>
+
+                  <div className="flex items-center gap-2">
+                    <label className="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-xs font-semibold text-white shrink-0">
+                      {uploadingField === 'gallery' ? (
+                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                      ) : (
+                        <Upload className="w-3.5 h-3.5" />
+                      )}
+                      <span>{isAr ? 'رفع صور' : 'Upload'}</span>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        multiple
+                        className="hidden"
+                        onChange={handleUploadGalleryFiles}
+                      />
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() => setMediaPickerTarget('gallery')}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-600/90 hover:bg-indigo-500 text-xs font-bold text-white shrink-0"
+                    >
+                      <ImageIcon className="w-3.5 h-3.5" />
+                      <span>{isAr ? 'المكتبة' : 'Library'}</span>
+                    </button>
                   </div>
                 </div>
+
+                <div className="flex gap-2">
+                  <input
+                    type="text"
+                    dir="ltr"
+                    value={galleryInput}
+                    onChange={(e) => setGalleryInput(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        e.preventDefault();
+                        handleAddGalleryUrl();
+                      }
+                    }}
+                    placeholder="https://example.com/screen-1.png"
+                    className="flex-1 px-3 py-2 rounded-xl bg-[#111318] border border-white/10 text-xs text-white focus:outline-none focus:border-indigo-500"
+                  />
+                  <button
+                    type="button"
+                    onClick={handleAddGalleryUrl}
+                    className="inline-flex items-center gap-1 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shrink-0"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    <span>{isAr ? 'إضافة' : 'Add'}</span>
+                  </button>
+                </div>
+
+                {(appForm.gallery || []).length > 0 && (
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1">
+                    {(appForm.gallery || []).map((imgUrl, idx) => (
+                      <div
+                        key={`${imgUrl}-${idx}`}
+                        className="rounded-xl bg-[#111318] border border-white/10 overflow-hidden flex flex-col"
+                      >
+                        <div className="aspect-video bg-[#08090B] flex items-center justify-center p-1 relative">
+                          <img
+                            src={imgUrl}
+                            alt={`Screenshot ${idx + 1}`}
+                            className="w-full h-full object-contain"
+                            loading="lazy"
+                          />
+                          <span className="absolute top-1 start-1 px-1.5 py-0.5 rounded bg-black/75 text-[10px] font-mono text-zinc-200">
+                            #{idx + 1}
+                          </span>
+                        </div>
+                        <div className="p-1.5 flex items-center justify-between gap-1 border-t border-white/5">
+                          <div className="flex items-center gap-1">
+                            <button
+                              type="button"
+                              onClick={() => handleMoveGalleryImage(idx, -1)}
+                              disabled={idx === 0}
+                              className="p-1 rounded bg-white/5 hover:bg-white/10 text-zinc-300 disabled:opacity-30"
+                            >
+                              {isAr ? (
+                                <ChevronRight className="w-3 h-3" />
+                              ) : (
+                                <ChevronLeft className="w-3 h-3" />
+                              )}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleMoveGalleryImage(idx, 1)}
+                              disabled={idx === (appForm.gallery || []).length - 1}
+                              className="p-1 rounded bg-white/5 hover:bg-white/10 text-zinc-300 disabled:opacity-30"
+                            >
+                              {isAr ? (
+                                <ChevronLeft className="w-3 h-3" />
+                              ) : (
+                                <ChevronRight className="w-3 h-3" />
+                              )}
+                            </button>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => handleRemoveGalleryImage(idx)}
+                            className="p-1 rounded bg-rose-500/10 hover:bg-rose-500/20 text-rose-400"
+                          >
+                            <Trash2 className="w-3 h-3" />
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
 
               {/* Features (one per line) */}
@@ -1453,6 +1709,25 @@ export const AppsManagerView: React.FC<AppsManagerViewProps> = ({ language }) =>
           </div>
         </div>
       )}
+
+      <MediaPickerModal
+        isOpen={Boolean(mediaPickerTarget)}
+        onClose={() => setMediaPickerTarget(null)}
+        onSelectImage={(url) => {
+          if (mediaPickerTarget === 'icon') {
+            setAppForm((prev) => ({ ...prev, iconUrl: url }));
+          } else if (mediaPickerTarget === 'cover') {
+            setAppForm((prev) => ({ ...prev, coverUrl: url }));
+          } else if (mediaPickerTarget === 'gallery') {
+            setAppForm((prev) => {
+              const existing = prev.gallery || [];
+              if (existing.includes(url)) return prev;
+              return { ...prev, gallery: [...existing, url] };
+            });
+          }
+        }}
+        language={language}
+      />
 
       <ConfirmDialog
         isOpen={Boolean(deleteTarget)}
