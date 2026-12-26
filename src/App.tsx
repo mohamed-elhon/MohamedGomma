@@ -9,6 +9,7 @@ import { NewsTicker } from './components/NewsTicker';
 import { MobileBottomNav } from './components/MobileBottomNav';
 import { ProjectExplorer } from './components/ProjectExplorer';
 import { HomeQuickLinks } from './components/HomeQuickLinks';
+import { HomeAppsDock } from './components/HomeAppsDock';
 import { InteractiveServices } from './components/InteractiveServices';
 import { FreeServicesSection } from './components/FreeServicesSection';
 import { AppsCatalogPage } from './components/AppsCatalogPage';
@@ -95,6 +96,7 @@ function MainAppContent() {
   const [isLoading, setIsLoading] = useState(true);
   const [activeSection, setActiveSection] = useState(() => initialRoute.section || 'home');
   const [preselectedService, setPreselectedService] = useState('');
+  const [pendingAppId, setPendingAppId] = useState<string | null>(null);
   const [isAdminOpen, setIsAdminOpen] = useState(() => initialRoute.view === 'admin');
   const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
 
@@ -215,6 +217,11 @@ function MainAppContent() {
   const handleSelectService = (serviceTitle: string) => {
     setPreselectedService(serviceTitle);
     handleNavigate('contact');
+  };
+
+  const handleOpenAppDetails = (appId: string) => {
+    setPendingAppId(appId);
+    handleNavigate('apps');
   };
 
   const handleOpenAdmin = () => {
@@ -544,6 +551,12 @@ function MainAppContent() {
                   isHomeHero
                 />
 
+                <HomeAppsDock
+                  language={language}
+                  onOpenApp={handleOpenAppDetails}
+                  onViewAllApps={() => handleNavigate('apps')}
+                />
+
                 <ProjectExplorer
                   mode="preview"
                   language={language}
@@ -570,6 +583,8 @@ function MainAppContent() {
               <AppsCatalogPage
                 language={language}
                 onRequestApp={handleSelectService}
+                initialAppId={pendingAppId}
+                onClearInitialAppId={() => setPendingAppId(null)}
               />
             )}
 

@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   Search,
   Download,
@@ -24,6 +24,8 @@ const DEFAULT_APP_ICON_URL = 'https://store.hea-eg.com/upload/ert0d.png';
 interface AppsCatalogPageProps {
   language: Language;
   onRequestApp?: (appTitle: string) => void;
+  initialAppId?: string | null;
+  onClearInitialAppId?: () => void;
 }
 
 const PLATFORM_LABELS: Record<AppPlatform, { ar: string; en: string }> = {
@@ -57,6 +59,8 @@ const getPlatformIcon = (platform: AppPlatform) => {
 export const AppsCatalogPage: React.FC<AppsCatalogPageProps> = ({
   language,
   onRequestApp,
+  initialAppId,
+  onClearInitialAppId,
 }) => {
   const { softwareApps, appCategories, incrementSoftwareAppDownload } = useCms();
   const isAr = language === 'ar';
@@ -66,6 +70,15 @@ export const AppsCatalogPage: React.FC<AppsCatalogPageProps> = ({
   const [selectedPlatform, setSelectedPlatform] = useState<AppPlatform | 'all'>('all');
   const [selectedPricing, setSelectedPricing] = useState<AppPricingType | 'all'>('all');
   const [activeApp, setActiveApp] = useState<SoftwareAppItem | null>(null);
+
+  useEffect(() => {
+    if (!initialAppId || softwareApps.length === 0) return;
+    const matched = softwareApps.find((a) => a.id === initialAppId);
+    if (matched) {
+      setActiveApp(matched);
+      onClearInitialAppId?.();
+    }
+  }, [initialAppId, softwareApps, onClearInitialAppId]);
 
   const visibleCategories = useMemo(
     () =>
