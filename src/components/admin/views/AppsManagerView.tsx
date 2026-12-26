@@ -21,11 +21,13 @@ import {
   Image as ImageIcon,
   ChevronLeft,
   ChevronRight,
+  Megaphone,
 } from 'lucide-react';
 import {
   AppCategory,
   AppPlatform,
   AppPricingType,
+  FloatingAppAdConfig,
   Language,
   SoftwareAppItem,
 } from '../../../types';
@@ -33,8 +35,38 @@ import { useCms } from '../../../context/CmsContext';
 import { uploadFileToPhpHost } from '../../../services/uploaderService';
 import { ConfirmDialog } from '../ConfirmDialog';
 import { MediaPickerModal } from '../MediaPickerModal';
+import { FloatingAppAdCard } from '../../FloatingAppAdCard';
 
 const DEFAULT_APP_ICON_URL = 'https://store.hea-eg.com/upload/ert0d.png';
+
+const createDefaultFloatingAd = (existing?: FloatingAppAdConfig): FloatingAppAdConfig => ({
+  enabled: Boolean(existing?.enabled),
+  appId: existing?.appId || '',
+  badge: {
+    ar: existing?.badge?.ar ?? 'تطبيق مميز',
+    en: existing?.badge?.en ?? 'Featured',
+  },
+  title: {
+    ar: existing?.title?.ar ?? '',
+    en: existing?.title?.en ?? '',
+  },
+  description: {
+    ar: existing?.description?.ar ?? '',
+    en: existing?.description?.en ?? '',
+  },
+  ctaText: {
+    ar: existing?.ctaText?.ar ?? 'اعرف المزيد',
+    en: existing?.ctaText?.en ?? 'Explore App',
+  },
+  customUrl: existing?.customUrl || '',
+  customImageUrl: existing?.customImageUrl || '',
+  iconUrl: existing?.iconUrl || '',
+  position: existing?.position === 'start' ? 'start' : 'end',
+  showOnPages: existing?.showOnPages === 'home' ? 'home' : 'all',
+  delaySeconds: typeof existing?.delaySeconds === 'number' ? existing.delaySeconds : 2,
+  showScreenshots: existing?.showScreenshots !== false,
+  updatedAt: existing?.updatedAt,
+});
 
 interface AppsManagerViewProps {
   language: Language;
@@ -131,6 +163,7 @@ export const AppsManagerView: React.FC<AppsManagerViewProps> = ({ language }) =>
     softwareApps,
     appCategories,
     settings,
+    saveSettings,
     saveSoftwareApp,
     deleteSoftwareApp,
     saveAppCategory,
@@ -139,7 +172,20 @@ export const AppsManagerView: React.FC<AppsManagerViewProps> = ({ language }) =>
   } = useCms();
 
   const isAr = language === 'ar';
-  const [subTab, setSubTab] = useState<'apps' | 'categories'>('apps');
+  const [subTab, setSubTab] = useState<'apps' | 'categories' | 'ad'>('apps');
+
+  // Floating App Ad Config State
+  const [adForm, setAdForm] = useState<FloatingAppAdConfig>(() =>
+    createDefaultFloatingAd(settings?.floatingAppAd)
+  );
+  const [isSavingAd, setIsSavingAd] = useState(false);
+  const [uploadingAdField, setUploadingAdField] = useState<'icon' | 'image' | null>(null);
+
+  React.useEffect(() => {
+    if (settings?.floatingAppAd) {
+      setAdForm(createDefaultFloatingAd(settings.floatingAppAd));
+    }
+  }, [settings?.floatingAppAd]);
 
   // Filters
   const [searchQuery, setSearchQuery] = useState('');
@@ -154,7 +200,9 @@ export const AppsManagerView: React.FC<AppsManagerViewProps> = ({ language }) =>
   const [galleryInput, setGalleryInput] = useState('');
   const [isSavingApp, setIsSavingApp] = useState(false);
   const [uploadingField, setUploadingField] = useState<'icon' | 'cover' | 'gallery' | 'file' | null>(null);
-  const [mediaPickerTarget, setMediaPickerTarget] = useState<'icon' | 'cover' | 'gallery' | null>(null);
+  const [mediaPickerTarget, setMediaPickerTarget] = useState<
+    'icon' | 'cover' | 'gallery' | 'ad-icon' | 'ad-image' | null
+  >(null);
 
   // Category Modal State
   const [isCatModalOpen, setIsCatModalOpen] = useState(false);
@@ -462,6 +510,65 @@ export const AppsManagerView: React.FC<AppsManagerViewProps> = ({ language }) =>
     setDeleteTarget(null);
   };
 
+  const handleUploadAdAsset = async (
+    field: 'icon' | 'image',
+    e: React.ChangeEvent<HTMLInputElement>
+  ) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploadingAdField(field);
+    try {
+      const result = await uploadFileToPhpHost(file, settings?.uploadServer);
+      if (field === 'icon') {
+        setAdForm((prev) => ({ ...prev, iconUrl: result.url }));
+      } else {
+        setAdForm((prev) => ({ ...prev, customImageUrl: result.url }));
+      }
+      showToast(isAr ? 'تم رفع الصورة بنجاح' : 'Image uploaded successfully', 'success');
+    } catch {
+      showToast(
+        isAr ? 'تعذر رفع الصورة، يمكنك لصق الرابط يدوياً' : 'Upload failed, please paste URL directly',
+        'error'
+      );
+    } finally {
+      setUploadingAdField(null);
+      e.target.value = '';
+    }
+  };
+
+  const handleSaveFloatingAd = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsSavingAd(true);
+    try {
+      const nextAd: FloatingAppAdConfig = {
+        ...adForm,
+        appId: adForm.appId || '',
+        customUrl: adForm.customUrl?.trim() || '',
+        customImageUrl: adForm.customImageUrl?.trim() || '',
+        iconUrl: adForm.iconUrl?.trim() || '',
+        delaySeconds: Math.max(0, Math.min(30, Number(adForm.delaySeconds ?? 2))),
+        updatedAt: new Date().toISOString(),
+      };
+      await saveSettings({
+        ...settings,
+        floatingAppAd: nextAd,
+      });
+      setAdForm(nextAd);
+      showToast(
+        nextAd.enabled
+          ? isAr
+            ? 'تم حفظ وتفعيل الإعلان العائم في الموقع بنجاح'
+            : 'Floating app ad saved and activated!'
+          : isAr
+            ? 'تم حفظ إعدادات الإعلان العائم (متوقف حالياً)'
+            : 'Floating app ad settings saved (currently disabled)',
+        'success'
+      );
+    } finally {
+      setIsSavingAd(false);
+    }
+  };
+
   return (
     <div className="space-y-6">
       {/* Header */}
@@ -522,7 +629,7 @@ export const AppsManagerView: React.FC<AppsManagerViewProps> = ({ language }) =>
       </div>
 
       {/* Sub-tabs */}
-      <div className="flex items-center gap-2 border-b border-white/[0.08] pb-3">
+      <div className="flex flex-wrap items-center gap-2 border-b border-white/[0.08] pb-3">
         <button
           type="button"
           onClick={() => setSubTab('apps')}
@@ -551,6 +658,22 @@ export const AppsManagerView: React.FC<AppsManagerViewProps> = ({ language }) =>
               ? `الأقسام والتصنيفات (${appCategories.length})`
               : `Sections (${appCategories.length})`}
           </span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setSubTab('ad')}
+          className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-colors ${
+            subTab === 'ad'
+              ? 'bg-emerald-600 text-white'
+              : 'bg-[#111318] text-zinc-400 hover:text-white border border-white/[0.08]'
+          }`}
+        >
+          <Megaphone className="w-4 h-4" />
+          <span>{isAr ? 'الإعلان العائم للتطبيق' : 'Floating App Ad'}</span>
+          {settings?.floatingAppAd?.enabled && (
+            <span className="w-2 h-2 rounded-full bg-emerald-300 animate-pulse" />
+          )}
         </button>
       </div>
 
@@ -898,6 +1021,359 @@ export const AppsManagerView: React.FC<AppsManagerViewProps> = ({ language }) =>
               })}
             </div>
           )}
+        </div>
+      )}
+
+      {/* SUB-TAB 3: FLOATING APP AD MANAGER */}
+      {subTab === 'ad' && (
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          {/* Controls Form */}
+          <form
+            onSubmit={handleSaveFloatingAd}
+            className="lg:col-span-7 rounded-2xl bg-[#111318] border border-white/[0.08] p-5 sm:p-6 space-y-5"
+          >
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-white/[0.08]">
+              <div>
+                <h2 className="text-base font-bold text-white flex items-center gap-2">
+                  <Megaphone className="w-4 h-4 text-emerald-400" />
+                  <span>{isAr ? 'إعدادات الكارت الإعلاني العائم' : 'Floating App Promo Card'}</span>
+                </h2>
+                <p className="text-xs text-[#9297A3] mt-0.5">
+                  {isAr
+                    ? 'يظهر كارت إعلاني أنيق في زاوية الشاشة للزوار مع زر إغلاق، ويدعم الربط المباشر بأي تطبيق.'
+                    : 'Displays a sleek dismissible corner promo card linked directly to any app or custom URL.'}
+                </p>
+              </div>
+
+              <label className="inline-flex items-center gap-2.5 px-3.5 py-2 rounded-xl bg-[#08090B] border border-white/10 cursor-pointer shrink-0">
+                <input
+                  type="checkbox"
+                  checked={adForm.enabled}
+                  onChange={(e) => setAdForm((prev) => ({ ...prev, enabled: e.target.checked }))}
+                  className="rounded border-white/20 bg-[#111318] text-emerald-500 w-4 h-4"
+                />
+                <span
+                  className={`text-xs font-bold ${
+                    adForm.enabled ? 'text-emerald-400' : 'text-zinc-400'
+                  }`}
+                >
+                  {adForm.enabled
+                    ? isAr
+                      ? 'الإعلان مفعّل'
+                      : 'Ad Enabled'
+                    : isAr
+                      ? 'الإعلان متوقف'
+                      : 'Ad Disabled'}
+                </span>
+              </label>
+            </div>
+
+            {/* Select Linked App */}
+            <div>
+              <label className="block text-xs font-semibold text-zinc-300 mb-1.5">
+                {isAr ? 'اختر التطبيق المُعلن عنه (يسحب الاسم والأيقونة والصور تلقائياً)' : 'Select Featured App'}
+              </label>
+              <select
+                value={adForm.appId || ''}
+                onChange={(e) => setAdForm((prev) => ({ ...prev, appId: e.target.value }))}
+                className="w-full px-3.5 py-2.5 rounded-xl bg-[#08090B] border border-white/10 text-xs text-white focus:outline-none focus:border-emerald-500"
+              >
+                <option value="">
+                  {isAr ? '— إعلان مخصص بدون ربط بتطبيق محدد —' : '— Custom Ad (No Linked App) —'}
+                </option>
+                {softwareApps.map((app) => (
+                  <option key={app.id} value={app.id}>
+                    {isAr ? app.name.ar : app.name.en || app.name.ar}
+                    {app.version ? ` (v${app.version.replace(/^v/i, '')})` : ''}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            {/* Badge & CTA Text */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-xs font-semibold text-zinc-300 mb-1.5">
+                  {isAr ? 'شارة التمييز (عربي)' : 'Badge Label (AR)'}
+                </label>
+                <input
+                  type="text"
+                  value={adForm.badge?.ar || ''}
+                  onChange={(e) =>
+                    setAdForm((prev) => ({
+                      ...prev,
+                      badge: { ar: e.target.value, en: prev.badge?.en || 'Featured' },
+                    }))
+                  }
+                  placeholder="تطبيق مميز"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#08090B] border border-white/10 text-xs text-white focus:outline-none focus:border-emerald-500"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-zinc-300 mb-1.5">
+                  {isAr ? 'نص زر الإجراء (عربي)' : 'CTA Button Text (AR)'}
+                </label>
+                <input
+                  type="text"
+                  value={adForm.ctaText?.ar || ''}
+                  onChange={(e) =>
+                    setAdForm((prev) => ({
+                      ...prev,
+                      ctaText: { ar: e.target.value, en: prev.ctaText?.en || 'Explore App' },
+                    }))
+                  }
+                  placeholder="اعرف المزيد"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#08090B] border border-white/10 text-xs text-white focus:outline-none focus:border-emerald-500"
+                />
+              </div>
+            </div>
+
+            {/* Optional Custom Title & Description Overrides */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-xs font-semibold text-zinc-300 mb-1.5">
+                  {isAr ? 'عنوان مخصص (اختياري — يترك فارغاً لاستخدام اسم التطبيق)' : 'Custom Title (Optional)'}
+                </label>
+                <input
+                  type="text"
+                  value={adForm.title?.ar || ''}
+                  onChange={(e) =>
+                    setAdForm((prev) => ({
+                      ...prev,
+                      title: { ar: e.target.value, en: prev.title?.en || e.target.value },
+                    }))
+                  }
+                  placeholder={isAr ? 'مثال: جرّب الإصدار الجديد الآن' : 'e.g. Try our latest release'}
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#08090B] border border-white/10 text-xs text-white focus:outline-none focus:border-emerald-500"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-zinc-300 mb-1.5">
+                  {isAr ? 'رابط خارجي مخصص (اختياري — يترك فارغاً لفتح تفاصيل التطبيق)' : 'Custom Link URL (Optional)'}
+                </label>
+                <input
+                  type="text"
+                  dir="ltr"
+                  value={adForm.customUrl || ''}
+                  onChange={(e) => setAdForm((prev) => ({ ...prev, customUrl: e.target.value }))}
+                  placeholder="https://..."
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#08090B] border border-white/10 text-xs text-white focus:outline-none focus:border-emerald-500"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-zinc-300 mb-1.5">
+                {isAr ? 'وصف مختصر مخصص (اختياري)' : 'Custom Short Description (Optional)'}
+              </label>
+              <textarea
+                rows={2}
+                value={adForm.description?.ar || ''}
+                onChange={(e) =>
+                  setAdForm((prev) => ({
+                    ...prev,
+                    description: { ar: e.target.value, en: prev.description?.en || e.target.value },
+                  }))
+                }
+                placeholder={isAr ? 'أداة ذكية لتنظيم أعمالك بسرعة وكفاءة...' : 'Short promotional line...'}
+                className="w-full px-3.5 py-2.5 rounded-xl bg-[#08090B] border border-white/10 text-xs text-white focus:outline-none focus:border-emerald-500"
+              />
+            </div>
+
+            {/* Optional Custom Icon & Image */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-xs font-semibold text-zinc-300 mb-1.5">
+                  {isAr ? 'أيقونة مخصصة (اختياري)' : 'Custom Icon URL (Optional)'}
+                </label>
+                <div className="flex gap-1.5">
+                  <input
+                    type="text"
+                    dir="ltr"
+                    value={adForm.iconUrl || ''}
+                    onChange={(e) => setAdForm((prev) => ({ ...prev, iconUrl: e.target.value }))}
+                    placeholder="https://..."
+                    className="flex-1 px-3 py-2 rounded-xl bg-[#08090B] border border-white/10 text-xs text-white focus:outline-none focus:border-emerald-500"
+                  />
+                  <label className="cursor-pointer px-2.5 py-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-white text-xs flex items-center">
+                    {uploadingAdField === 'icon' ? (
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    ) : (
+                      <Upload className="w-3.5 h-3.5" />
+                    )}
+                    <input
+                      type="file"
+                      accept="image/*"
+                      className="hidden"
+                      onChange={(e) => handleUploadAdAsset('icon', e)}
+                    />
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() => setMediaPickerTarget('ad-icon')}
+                    className="px-2.5 py-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-zinc-200"
+                  >
+                    <ImageIcon className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-zinc-300 mb-1.5">
+                  {isAr ? 'صورة إعلانية إضافية (اختياري)' : 'Custom Promo Image (Optional)'}
+                </label>
+                <div className="flex gap-1.5">
+                  <input
+                    type="text"
+                    dir="ltr"
+                    value={adForm.customImageUrl || ''}
+                    onChange={(e) =>
+                      setAdForm((prev) => ({ ...prev, customImageUrl: e.target.value }))
+                    }
+                    placeholder="https://..."
+                    className="flex-1 px-3 py-2 rounded-xl bg-[#08090B] border border-white/10 text-xs text-white focus:outline-none focus:border-emerald-500"
+                  />
+                  <label className="cursor-pointer px-2.5 py-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-white text-xs flex items-center">
+                    {uploadingAdField === 'image' ? (
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    ) : (
+                      <Upload className="w-3.5 h-3.5" />
+                    )}
+                    <input
+                      type="file"
+                      accept="image/*"
+                      className="hidden"
+                      onChange={(e) => handleUploadAdAsset('image', e)}
+                    />
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() => setMediaPickerTarget('ad-image')}
+                    className="px-2.5 py-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-zinc-200"
+                  >
+                    <ImageIcon className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            {/* Position, Pages & Delay */}
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div>
+                <label className="block text-xs font-semibold text-zinc-300 mb-1.5">
+                  {isAr ? 'موضع الظهور' : 'Corner Position'}
+                </label>
+                <select
+                  value={adForm.position || 'end'}
+                  onChange={(e) =>
+                    setAdForm((prev) => ({
+                      ...prev,
+                      position: e.target.value === 'start' ? 'start' : 'end',
+                    }))
+                  }
+                  className="w-full px-3 py-2.5 rounded-xl bg-[#08090B] border border-white/10 text-xs text-white focus:outline-none focus:border-emerald-500"
+                >
+                  <option value="end">{isAr ? 'أسفل اليسار (مقترح)' : 'Bottom Right (Default)'}</option>
+                  <option value="start">{isAr ? 'أسفل اليمين' : 'Bottom Left'}</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-zinc-300 mb-1.5">
+                  {isAr ? 'صفحات الظهور' : 'Show On Pages'}
+                </label>
+                <select
+                  value={adForm.showOnPages || 'all'}
+                  onChange={(e) =>
+                    setAdForm((prev) => ({
+                      ...prev,
+                      showOnPages: e.target.value === 'home' ? 'home' : 'all',
+                    }))
+                  }
+                  className="w-full px-3 py-2.5 rounded-xl bg-[#08090B] border border-white/10 text-xs text-white focus:outline-none focus:border-emerald-500"
+                >
+                  <option value="all">{isAr ? 'جميع صفحات الموقع' : 'All Site Pages'}</option>
+                  <option value="home">{isAr ? 'الشاشة الرئيسية فقط' : 'Home Page Only'}</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-zinc-300 mb-1.5">
+                  {isAr ? 'التأخير قبل الظهور (ثوانٍ)' : 'Delay (Seconds)'}
+                </label>
+                <input
+                  type="number"
+                  min={0}
+                  max={30}
+                  value={adForm.delaySeconds ?? 2}
+                  onChange={(e) =>
+                    setAdForm((prev) => ({ ...prev, delaySeconds: Number(e.target.value) }))
+                  }
+                  className="w-full px-3 py-2.5 rounded-xl bg-[#08090B] border border-white/10 text-xs text-white focus:outline-none focus:border-emerald-500"
+                />
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-4 pt-3 border-t border-white/[0.08]">
+              <label className="inline-flex items-center gap-2 text-xs text-zinc-300 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={adForm.showScreenshots !== false}
+                  onChange={(e) =>
+                    setAdForm((prev) => ({ ...prev, showScreenshots: e.target.checked }))
+                  }
+                  className="rounded border-white/20 bg-[#08090B] text-emerald-500"
+                />
+                <span>{isAr ? 'عرض شريط الصور المصغّرة داخل الإعلان' : 'Show miniature screenshots strip'}</span>
+              </label>
+
+              <button
+                type="submit"
+                disabled={isSavingAd}
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition-colors shadow-lg shadow-emerald-900/30 disabled:opacity-60 cursor-pointer"
+              >
+                {isSavingAd ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
+                <span>{isAr ? 'حفظ إعدادات الإعلان' : 'Save Ad Settings'}</span>
+              </button>
+            </div>
+          </form>
+
+          {/* Live Preview Stage */}
+          <div className="lg:col-span-5 rounded-2xl bg-[#08090B] border border-white/[0.08] p-5 sm:p-6 space-y-4 lg:sticky lg:top-20">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold text-white flex items-center gap-2">
+                <Sparkles className="w-4 h-4 text-emerald-400" />
+                <span>{isAr ? 'معاينة حية للشكل في الموقع' : 'Live Card Preview'}</span>
+              </span>
+              <span
+                className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${
+                  adForm.enabled
+                    ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
+                    : 'bg-zinc-800 text-zinc-400 border-zinc-700'
+                }`}
+              >
+                {adForm.enabled ? (isAr ? 'نشط' : 'Active') : isAr ? 'متوقف' : 'Off'}
+              </span>
+            </div>
+
+            <div className="rounded-2xl bg-[#111318]/60 border border-dashed border-white/10 p-5 flex items-center justify-center min-h-[340px]">
+              <FloatingAppAdCard
+                language={language}
+                activeSection="home"
+                onOpenApp={() => {}}
+                onViewAllApps={() => {}}
+                previewConfig={adForm}
+              />
+            </div>
+
+            <p className="text-[11px] text-zinc-500 text-center leading-relaxed">
+              {isAr
+                ? 'إذا أغلق الزائر الإعلان يختفي خلال نفس الجلسة، ويعود للظهور تلقائياً عند تحديث الإعلان من هنا.'
+                : 'When dismissed by a visitor it stays hidden for their session and reappears whenever you update it.'}
+            </p>
+          </div>
         </div>
       )}
 
@@ -1724,6 +2200,10 @@ export const AppsManagerView: React.FC<AppsManagerViewProps> = ({ language }) =>
               if (existing.includes(url)) return prev;
               return { ...prev, gallery: [...existing, url] };
             });
+          } else if (mediaPickerTarget === 'ad-icon') {
+            setAdForm((prev) => ({ ...prev, iconUrl: url }));
+          } else if (mediaPickerTarget === 'ad-image') {
+            setAdForm((prev) => ({ ...prev, customImageUrl: url }));
           }
         }}
         language={language}

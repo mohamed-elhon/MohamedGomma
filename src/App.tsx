@@ -10,10 +10,12 @@ import { MobileBottomNav } from './components/MobileBottomNav';
 import { ProjectExplorer } from './components/ProjectExplorer';
 import { HomeQuickLinks } from './components/HomeQuickLinks';
 import { HomeAppsDock } from './components/HomeAppsDock';
+import { FloatingAppAdCard } from './components/FloatingAppAdCard';
 import { InteractiveServices } from './components/InteractiveServices';
 import { FreeServicesSection } from './components/FreeServicesSection';
 import { AppsCatalogPage } from './components/AppsCatalogPage';
 import { AboutMe } from './components/AboutMe';
+import { TechConstellation } from './components/TechConstellation';
 import { ContactSection } from './components/ContactSection';
 import { Footer } from './components/Footer';
 import { AuthProvider, useAuth } from './context/AuthContext';
@@ -458,9 +460,66 @@ function MainAppContent() {
         onShowToast={showToast}
       />
 
-      {/* Background Subtle Grid Pattern & Ambient Gradients */}
-      <div className="fixed inset-0 bg-grid-pattern opacity-40 pointer-events-none -z-20" />
-      <div className="fixed top-0 left-1/2 -translate-x-1/2 w-full max-w-7xl h-[600px] bg-radial from-emerald-500/10 via-teal-500/5 to-transparent blur-3xl pointer-events-none -z-20" />
+      {/* Luxury Obsidian & Emerald-Teal Atmospheric Backdrop (Aurora Waves + Radial Glow + Dot Grid) */}
+      <div className="fixed inset-0 pointer-events-none -z-20 overflow-hidden" aria-hidden="true">
+        <div className="absolute inset-0 bg-grid-pattern opacity-30 dark:opacity-35" />
+
+        {/* Ambient radial emerald/teal light orbs */}
+        <div className="absolute -top-32 start-1/2 -translate-x-1/2 w-[900px] h-[520px] rounded-full bg-emerald-500/10 dark:bg-emerald-500/[0.13] blur-[140px]" />
+        <div className="absolute top-[28%] -start-32 w-[560px] h-[560px] rounded-full bg-teal-500/8 dark:bg-teal-400/[0.09] blur-[130px]" />
+        <div className="absolute bottom-[8%] -end-32 w-[620px] h-[520px] rounded-full bg-emerald-500/8 dark:bg-emerald-400/[0.11] blur-[140px]" />
+
+        {/* Sweeping Luminous Emerald-Teal Aurora Curves */}
+        <svg
+          className="absolute inset-0 w-full h-full opacity-25 dark:opacity-75"
+          viewBox="0 0 1440 900"
+          fill="none"
+          preserveAspectRatio="none"
+        >
+          <defs>
+            <linearGradient id="mgAuroraWave1" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor="#10B981" stopOpacity="0" />
+              <stop offset="35%" stopColor="#34D399" stopOpacity="0.45" />
+              <stop offset="65%" stopColor="#14B8A6" stopOpacity="0.35" />
+              <stop offset="100%" stopColor="#059669" stopOpacity="0" />
+            </linearGradient>
+            <linearGradient id="mgAuroraWave2" x1="100%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stopColor="#2DD4BF" stopOpacity="0" />
+              <stop offset="45%" stopColor="#10B981" stopOpacity="0.32" />
+              <stop offset="100%" stopColor="#0D9488" stopOpacity="0" />
+            </linearGradient>
+            <filter id="mgSoftGlow">
+              <feGaussianBlur stdDeviation="5" result="blur" />
+              <feMerge>
+                <feMergeNode in="blur" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+          </defs>
+          <path
+            d="M-120 260 C 260 60, 580 420, 1020 190 C 1220 90, 1380 140, 1560 70"
+            stroke="url(#mgAuroraWave1)"
+            strokeWidth="2.5"
+            filter="url(#mgSoftGlow)"
+          />
+          <path
+            d="M-140 310 C 240 120, 620 460, 1060 240 C 1260 140, 1410 190, 1580 120"
+            stroke="url(#mgAuroraWave2)"
+            strokeWidth="1.4"
+          />
+          <path
+            d="M-100 740 C 310 560, 740 860, 1140 650 C 1320 555, 1430 610, 1560 560"
+            stroke="url(#mgAuroraWave1)"
+            strokeWidth="2.2"
+            filter="url(#mgSoftGlow)"
+          />
+          <path
+            d="M-100 790 C 330 615, 760 900, 1180 700 C 1340 620, 1450 660, 1580 615"
+            stroke="url(#mgAuroraWave2)"
+            strokeWidth="1.2"
+          />
+        </svg>
+      </div>
 
       {/* Top Maintenance Notice Banner (Active in banner mode or preview) */}
       {isMaintenanceActive && (
@@ -526,6 +585,14 @@ function MainAppContent() {
         onOpenModal={() => setIsPWAInstallModalOpen(true)}
       />
 
+      {/* Floating Corner App Advertisement Card (Controlled from Admin Dashboard) */}
+      <FloatingAppAdCard
+        language={language}
+        activeSection={activeSection}
+        onOpenApp={handleOpenAppDetails}
+        onViewAllApps={() => handleNavigate('apps')}
+      />
+
       {/* Top News Ticker Bar */}
       <NewsTicker
         language={language}
@@ -556,6 +623,8 @@ function MainAppContent() {
                   onOpenApp={handleOpenAppDetails}
                   onViewAllApps={() => handleNavigate('apps')}
                 />
+
+                <TechConstellation language={language} />
 
                 <ProjectExplorer
                   mode="preview"

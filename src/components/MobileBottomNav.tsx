@@ -37,7 +37,7 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
     <div className="fixed bottom-0 left-0 right-0 z-40 md:hidden px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-2 pointer-events-none">
       <div className="max-w-md mx-auto pointer-events-auto">
         <nav
-          className="relative flex items-center justify-around rounded-2xl p-1.5 shadow-[0_10px_30px_rgba(0,0,0,0.4)] border border-white/10 dark:border-white/10 border-slate-200/80 bg-white/85 dark:bg-[#111318]/85 backdrop-blur-2xl transition-colors duration-300"
+          className="relative flex items-center justify-around rounded-2xl p-1.5 shadow-[0_12px_36px_rgba(0,0,0,0.5)] border border-slate-200/80 dark:border-emerald-400/25 bg-white/90 dark:bg-[#061416]/90 backdrop-blur-2xl transition-colors duration-300"
           role="navigation"
           aria-label="Mobile Navigation"
         >
@@ -49,17 +49,16 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
               <button
                 key={item.id}
                 onClick={() => onNavigate(item.id)}
-                className={`relative flex flex-col items-center justify-center flex-1 py-1.5 px-1 rounded-xl transition-all duration-200 min-h-[46px] select-none ${
-                  isActive ? 'text-emerald-600 dark:text-emerald-400 font-semibold' : 'text-slate-500 dark:text-[#9297A3] hover:text-slate-900 dark:hover:text-white'
+                className={`relative flex flex-col items-center justify-center flex-1 py-1.5 px-1 rounded-xl transition-all duration-200 min-h-[46px] select-none cursor-pointer ${
+                  isActive ? 'text-emerald-600 dark:text-emerald-300 font-bold' : 'text-slate-500 dark:text-emerald-100/55 hover:text-slate-900 dark:hover:text-white'
                 }`}
                 aria-current={isActive ? 'page' : undefined}
                 aria-label={item.label}
               >
-                {/* Active Tab Ambient Pill Indicator */}
                 {isActive && (
                   <motion.div
                     layoutId="mobileActiveTab"
-                    className="absolute inset-0 bg-emerald-500/15 dark:bg-emerald-500/20 rounded-xl border border-emerald-500/25 dark:border-emerald-500/30"
+                    className="absolute inset-0 bg-emerald-500/15 dark:bg-emerald-500/20 rounded-xl border border-emerald-500/30 dark:border-emerald-400/35 shadow-[0_0_16px_-4px_rgba(16,185,129,0.4)]"
                     transition={{ type: 'spring', stiffness: 500, damping: 35 }}
                   />
                 )}

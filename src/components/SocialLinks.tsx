@@ -127,11 +127,11 @@ export function getSocialItems(settings?: Partial<WebsiteSettings> | null): Soci
       name: 'GitHub',
       nameAr: 'جيت هاب',
       url: settings?.socialLinks?.github || 'https://github.com/mohamed-elhon',
-      color: 'text-white',
-      hoverBg: 'hover:bg-white/15',
-      borderHover: 'hover:border-white/50',
+      color: 'text-slate-800 dark:text-white',
+      hoverBg: 'hover:bg-emerald-500/15',
+      borderHover: 'hover:border-emerald-400/60',
       badgeBg: 'bg-white/10',
-      textColor: 'group-hover:text-white',
+      textColor: 'group-hover:text-emerald-400',
       icon: (props) => <Github {...props} />,
     },
     {
@@ -139,7 +139,7 @@ export function getSocialItems(settings?: Partial<WebsiteSettings> | null): Soci
       name: 'Behance',
       nameAr: 'بيهانس',
       url: settings?.socialLinks?.behance || 'https://www.behance.net/mohamedelhon1',
-      color: 'text-blue-400',
+      color: 'text-blue-500 dark:text-blue-400',
       hoverBg: 'hover:bg-blue-500/15',
       borderHover: 'hover:border-blue-400/50',
       badgeBg: 'bg-blue-500/10',
@@ -163,11 +163,11 @@ export function getSocialItems(settings?: Partial<WebsiteSettings> | null): Soci
       name: 'X (Twitter)',
       nameAr: 'إكس (تويتر)',
       url: settings?.socialLinks?.x || 'https://x.com/MohamedGom34567',
-      color: 'text-zinc-200',
-      hoverBg: 'hover:bg-zinc-700/30',
-      borderHover: 'hover:border-zinc-400/50',
+      color: 'text-slate-700 dark:text-zinc-200',
+      hoverBg: 'hover:bg-emerald-500/15',
+      borderHover: 'hover:border-emerald-400/50',
       badgeBg: 'bg-zinc-800/40',
-      textColor: 'group-hover:text-white',
+      textColor: 'group-hover:text-emerald-400',
       icon: (props) => <XTwitterIcon {...props} />,
     },
   ];
@@ -208,7 +208,7 @@ export const SocialIconList: React.FC<SocialIconListProps> = ({
   };
 
   return (
-    <div className={`flex flex-wrap items-center justify-center gap-2 sm:gap-3 ${className}`}>
+    <div className={`flex flex-wrap items-center justify-center gap-2 sm:gap-2.5 ${className}`}>
       {items.map((item) => (
         <a
           key={item.id}
@@ -217,7 +217,7 @@ export const SocialIconList: React.FC<SocialIconListProps> = ({
           rel="noopener noreferrer"
           title={item.name}
           aria-label={item.name}
-          className={`relative group inline-flex items-center justify-center bg-[#111318] border border-white/10 ${shapeClasses[variant]} ${sizeClasses[size]} ${item.color} ${item.hoverBg} ${item.borderHover} transition-all duration-200 hover:scale-110 active:scale-95 shadow-md shadow-black/40`}
+          className={`relative group inline-flex items-center justify-center bg-white dark:bg-[#07181A]/90 border border-slate-200 dark:border-emerald-400/20 ${shapeClasses[variant]} ${sizeClasses[size]} ${item.color} ${item.hoverBg} ${item.borderHover} hover:border-emerald-400/60 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_0_18px_-4px_rgba(16,185,129,0.45)] active:scale-95 shadow-xs dark:shadow-black/50`}
         >
           {item.icon({ className: `${iconSizes[size]} transition-transform duration-200 group-hover:scale-110` })}
         </a>

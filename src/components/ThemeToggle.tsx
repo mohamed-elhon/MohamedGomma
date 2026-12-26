@@ -16,9 +16,9 @@ export const ThemeToggle: React.FC<ThemeToggleProps> = ({ language, size = 'md',
   return (
     <button
       onClick={toggleTheme}
-      className={`w-9 h-9 sm:w-10 sm:h-10 rounded-full border transition-all duration-300 flex items-center justify-center group shadow-sm hover:scale-105 active:scale-95 flex-shrink-0 ${
+      className={`w-9 h-9 sm:w-10 sm:h-10 rounded-full border transition-all duration-300 flex items-center justify-center group shadow-xs active:scale-95 flex-shrink-0 cursor-pointer ${
         isDark
-          ? 'bg-white/10 border-white/10 text-amber-300 hover:bg-amber-400/10 hover:border-amber-400/30'
+          ? 'bg-[#0A1E21]/90 border-emerald-400/25 text-amber-300 hover:bg-emerald-500/15 hover:border-emerald-400/50'
           : 'bg-slate-100/90 border-slate-200/80 text-emerald-600 hover:bg-emerald-50 hover:border-emerald-300'
       } ${className}`}
       title={

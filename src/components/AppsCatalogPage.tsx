@@ -226,19 +226,19 @@ export const AppsCatalogPage: React.FC<AppsCatalogPageProps> = ({
       <article
         key={app.id}
         onClick={() => setActiveApp(app)}
-        className="group cursor-pointer rounded-2xl bg-white dark:bg-[#111318] border border-slate-200 dark:border-white/[0.08] hover:border-indigo-500/40 dark:hover:border-indigo-400/40 transition-all duration-200 overflow-hidden flex flex-col"
+        className="group cursor-pointer rounded-3xl emerald-glass-card glass-card-hover overflow-hidden flex flex-col"
       >
         {cardPreviewImage && (
-          <div className="relative h-48 w-full overflow-hidden bg-slate-100 dark:bg-[#08090B] border-b border-slate-200/80 dark:border-white/[0.06] flex items-center justify-center p-2">
+          <div className="relative h-52 w-full overflow-hidden bg-slate-100 dark:bg-[#040D0F] border-b border-slate-200/80 dark:border-emerald-400/15 flex items-center justify-center p-2.5">
             <img
               src={cardPreviewImage}
               alt={title}
               loading="lazy"
-              className="w-full h-full object-contain group-hover:scale-[1.03] transition-transform duration-300"
+              className="w-full h-full object-contain group-hover:scale-[1.03] transition-transform duration-300 rounded-xl"
             />
             {appImages.length > 1 && (
-              <span className="absolute bottom-2.5 end-2.5 inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-slate-900/80 dark:bg-black/75 backdrop-blur-md text-white text-[10px] font-bold border border-white/15">
-                <Images className="w-3 h-3 text-indigo-300" />
+              <span className="absolute bottom-2.5 end-2.5 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#051818]/85 backdrop-blur-md text-white text-[10px] font-bold border border-emerald-400/30">
+                <Images className="w-3 h-3 text-emerald-300" />
                 <span>{appImages.length}</span>
               </span>
             )}
@@ -247,7 +247,7 @@ export const AppsCatalogPage: React.FC<AppsCatalogPageProps> = ({
 
         <div className="p-5 flex-1 flex flex-col">
           <div className="flex items-start gap-3.5">
-            <div className="w-12 h-12 rounded-xl bg-slate-100 dark:bg-[#181B22] border border-slate-200 dark:border-white/[0.08] flex items-center justify-center shrink-0 overflow-hidden p-1">
+            <div className="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-[#040E10] border border-slate-200 dark:border-emerald-400/25 flex items-center justify-center shrink-0 overflow-hidden p-1.5">
               <img
                 src={resolvedIconUrl}
                 alt={title}
@@ -263,33 +263,33 @@ export const AppsCatalogPage: React.FC<AppsCatalogPageProps> = ({
 
             <div className="min-w-0 flex-1">
               <div className="flex items-center justify-between gap-2">
-                <h3 className="text-base font-bold text-slate-900 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors truncate">
+                <h3 className="text-base font-bold text-slate-900 dark:text-white group-hover:text-emerald-600 dark:group-hover:text-emerald-300 transition-colors truncate font-arabic">
                   {title}
                 </h3>
                 {app.featured && (
-                  <span className="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 shrink-0">
+                  <span className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 shrink-0">
                     {isAr ? 'مميز' : 'Featured'}
                   </span>
                 )}
               </div>
 
               {catName && (
-                <p className="text-xs text-slate-500 dark:text-[#9297A3] mt-0.5 truncate">
+                <p className="text-xs text-slate-500 dark:text-emerald-200/60 mt-0.5 truncate">
                   {catName}
                 </p>
               )}
             </div>
           </div>
 
-          <p className="text-sm text-slate-600 dark:text-[#A0A5B1] leading-relaxed mt-3.5 line-clamp-2 flex-1">
+          <p className="text-xs sm:text-[13px] text-slate-600 dark:text-emerald-100/65 leading-relaxed mt-3.5 line-clamp-2 flex-1">
             {summary}
           </p>
 
-          <p className="text-xs text-slate-500 dark:text-[#8E94A2] mt-4 pt-3.5 border-t border-slate-100 dark:border-white/[0.06] flex flex-wrap items-center gap-x-1.5 gap-y-1">
+          <p className="text-xs text-slate-500 dark:text-emerald-200/60 mt-4 pt-3.5 border-t border-slate-200/70 dark:border-emerald-400/15 flex flex-wrap items-center gap-x-1.5 gap-y-1 font-mono tabular-nums">
             {metaItems.map((item, idx) => (
               <React.Fragment key={idx}>
-                {idx > 0 && <span className="opacity-50">·</span>}
-                <span className={idx === metaItems.length - 1 && app.pricingType === 'free' ? 'text-emerald-600 dark:text-emerald-400 font-semibold' : ''}>
+                {idx > 0 && <span className="opacity-45">·</span>}
+                <span className={idx === metaItems.length - 1 && app.pricingType === 'free' ? 'text-emerald-600 dark:text-emerald-400 font-bold' : ''}>
                   {item}
                 </span>
               </React.Fragment>
@@ -303,10 +303,10 @@ export const AppsCatalogPage: React.FC<AppsCatalogPageProps> = ({
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={(e) => handleDownloadClick(app, e)}
-                className="flex-1 inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition-colors"
+                className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-full emerald-cta-btn text-white text-xs font-bold keep-white"
               >
-                <Download className="w-3.5 h-3.5" />
-                <span>{isAr ? 'تحميل مباشر' : 'Download'}</span>
+                <Download className="w-3.5 h-3.5 text-white" />
+                <span className="text-white">{isAr ? 'تحميل مباشر' : 'Download'}</span>
               </a>
             ) : app.demoUrl ? (
               <a
@@ -314,10 +314,10 @@ export const AppsCatalogPage: React.FC<AppsCatalogPageProps> = ({
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={(e) => e.stopPropagation()}
-                className="flex-1 inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition-colors"
+                className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-full emerald-cta-btn text-white text-xs font-bold keep-white"
               >
-                <ExternalLink className="w-3.5 h-3.5" />
-                <span>{isAr ? 'فتح التطبيق' : 'Open App'}</span>
+                <ExternalLink className="w-3.5 h-3.5 text-white" />
+                <span className="text-white">{isAr ? 'فتح التطبيق' : 'Open App'}</span>
               </a>
             ) : (
               <button
@@ -326,10 +326,10 @@ export const AppsCatalogPage: React.FC<AppsCatalogPageProps> = ({
                   e.stopPropagation();
                   setActiveApp(app);
                 }}
-                className="flex-1 inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-950 hover:bg-slate-800 dark:hover:bg-slate-200 text-xs font-bold transition-colors"
+                className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-full emerald-cta-btn text-white text-xs font-bold cursor-pointer keep-white"
               >
-                <span>{isAr ? 'عرض التفاصيل' : 'View Details'}</span>
-                <ArrowUpRight className="w-3.5 h-3.5" />
+                <span className="text-white">{isAr ? 'عرض التفاصيل' : 'View Details'}</span>
+                <ArrowUpRight className="w-3.5 h-3.5 text-white" />
               </button>
             )}
 
@@ -339,7 +339,7 @@ export const AppsCatalogPage: React.FC<AppsCatalogPageProps> = ({
                 e.stopPropagation();
                 setActiveApp(app);
               }}
-              className="px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-white/[0.06] hover:bg-slate-200 dark:hover:bg-white/[0.12] text-slate-700 dark:text-slate-200 text-xs font-semibold transition-colors"
+              className="px-4 py-2.5 rounded-full bg-slate-100 dark:bg-emerald-400/10 hover:bg-emerald-50 dark:hover:bg-emerald-400/20 text-slate-700 dark:text-emerald-200 border border-slate-200 dark:border-emerald-400/25 text-xs font-bold transition-colors cursor-pointer"
             >
               {isAr ? 'التفاصيل' : 'Details'}
             </button>
@@ -352,14 +352,15 @@ export const AppsCatalogPage: React.FC<AppsCatalogPageProps> = ({
   return (
     <section className="py-12 md:py-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
       {/* Editorial Header */}
-      <div className="max-w-3xl mb-10">
-        <p className="text-xs font-bold uppercase tracking-widest text-indigo-600 dark:text-indigo-400 mb-2">
-          {isAr ? 'دليل البرامج والتطبيقات' : 'SOFTWARE & APPS DIRECTORY'}
-        </p>
-        <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black text-slate-900 dark:text-white tracking-tight leading-tight">
+      <div className="max-w-3xl mb-10 space-y-2.5">
+        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/12 border border-emerald-400/35 text-xs font-bold text-emerald-700 dark:text-emerald-300">
+          <AppWindow className="w-3.5 h-3.5" />
+          <span>{isAr ? 'دليل البرامج والتطبيقات' : 'SOFTWARE & APPS DIRECTORY'}</span>
+        </div>
+        <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black text-slate-900 dark:text-white tracking-tight leading-tight font-arabic text-balance">
           {isAr ? 'برامج وتطبيقات' : 'Software & Apps'}
         </h1>
-        <p className="mt-3 text-base text-slate-600 dark:text-[#9297A3] leading-relaxed">
+        <p className="text-sm sm:text-base text-slate-600 dark:text-emerald-100/65 leading-relaxed">
           {isAr
             ? 'تصفح أحدث البرامج وتطبيقات الموبايل وأنظمة الويب المصنفة حسب الأقسام، مع روابط تحميل مباشرة وتفاصيل كاملة لكل إصدار.'
             : 'Explore curated mobile apps, web applications, and desktop software organized by section with direct downloads and release details.'}
@@ -367,10 +368,10 @@ export const AppsCatalogPage: React.FC<AppsCatalogPageProps> = ({
       </div>
 
       {/* Filter & Search Bar */}
-      <div className="mb-10 space-y-4">
+      <div className="mb-10 p-4 sm:p-5 rounded-3xl emerald-glass-card space-y-4">
         <div className="flex flex-col md:flex-row gap-3">
           <div className="relative flex-1">
-            <Search className="w-4 h-4 text-slate-400 absolute top-1/2 -translate-y-1/2 start-4 pointer-events-none" />
+            <Search className="w-4 h-4 text-slate-400 dark:text-emerald-300/60 absolute top-1/2 -translate-y-1/2 start-4 pointer-events-none" />
             <input
               type="text"
               value={searchQuery}
@@ -378,7 +379,7 @@ export const AppsCatalogPage: React.FC<AppsCatalogPageProps> = ({
               placeholder={
                 isAr ? 'ابحث باسم البرنامج أو التطبيق أو القسم...' : 'Search by app name, category, or version...'
               }
-              className="w-full ps-11 pe-4 py-3 rounded-xl bg-white dark:bg-[#111318] border border-slate-200 dark:border-white/[0.08] text-sm text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-zinc-500 focus:outline-none focus:border-indigo-500 transition-colors"
+              className="w-full ps-11 pe-4 py-2.5 rounded-xl bg-slate-50 dark:bg-[#040E10] border border-slate-200 dark:border-emerald-400/20 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-emerald-100/40 focus:outline-none focus:border-emerald-400 transition-colors"
             />
           </div>
 
@@ -387,7 +388,7 @@ export const AppsCatalogPage: React.FC<AppsCatalogPageProps> = ({
               value={selectedPlatform}
               onChange={(e) => setSelectedPlatform(e.target.value as AppPlatform | 'all')}
               aria-label={isAr ? 'تصفية حسب المنصة' : 'Filter by platform'}
-              className="px-3.5 py-3 rounded-xl bg-white dark:bg-[#111318] border border-slate-200 dark:border-white/[0.08] text-sm text-slate-800 dark:text-slate-200 focus:outline-none focus:border-indigo-500"
+              className="px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-[#040E10] border border-slate-200 dark:border-emerald-400/20 text-sm text-slate-800 dark:text-emerald-50 focus:outline-none focus:border-emerald-400"
             >
               <option value="all">{isAr ? 'كل المنصات' : 'All Platforms'}</option>
               {(Object.keys(PLATFORM_LABELS) as AppPlatform[]).map((p) => (
@@ -401,7 +402,7 @@ export const AppsCatalogPage: React.FC<AppsCatalogPageProps> = ({
               value={selectedPricing}
               onChange={(e) => setSelectedPricing(e.target.value as AppPricingType | 'all')}
               aria-label={isAr ? 'تصفية حسب الترخيص' : 'Filter by pricing'}
-              className="px-3.5 py-3 rounded-xl bg-white dark:bg-[#111318] border border-slate-200 dark:border-white/[0.08] text-sm text-slate-800 dark:text-slate-200 focus:outline-none focus:border-indigo-500"
+              className="px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-[#040E10] border border-slate-200 dark:border-emerald-400/20 text-sm text-slate-800 dark:text-emerald-50 focus:outline-none focus:border-emerald-400"
             >
               <option value="all">{isAr ? 'الكل (مجاني ومدفوع)' : 'All Pricing'}</option>
               <option value="free">{isAr ? 'مجاني' : 'Free'}</option>
@@ -413,14 +414,14 @@ export const AppsCatalogPage: React.FC<AppsCatalogPageProps> = ({
 
         {/* Category Section Tabs */}
         {visibleCategories.length > 0 && (
-          <div className="flex items-center gap-2 overflow-x-auto pb-1.5 no-scrollbar">
+          <div className="flex items-center gap-2 overflow-x-auto pb-1 pt-2 border-t border-slate-200/70 dark:border-emerald-400/15 no-scrollbar">
             <button
               type="button"
               onClick={() => setSelectedCategory('all')}
-              className={`px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-colors border ${
+              className={`px-4 py-2 rounded-full text-xs whitespace-nowrap transition-all border cursor-pointer ${
                 selectedCategory === 'all'
-                  ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-950 border-slate-900 dark:border-white'
-                  : 'bg-white dark:bg-[#111318] text-slate-600 dark:text-slate-300 border-slate-200 dark:border-white/[0.08] hover:border-slate-300 dark:hover:border-white/20'
+                  ? 'bg-gradient-to-r from-emerald-500 to-teal-400 text-[#041312] font-extrabold border-emerald-400/50 shadow-[0_0_18px_-4px_rgba(16,185,129,0.5)] keep-obsidian'
+                  : 'bg-slate-100 dark:bg-[#040E10] text-slate-600 dark:text-emerald-100/70 border-slate-200 dark:border-emerald-400/20 hover:border-emerald-400/45 font-bold'
               }`}
             >
               {isAr ? 'كل الأقسام' : 'All Sections'} ({publishedApps.length})
@@ -434,10 +435,10 @@ export const AppsCatalogPage: React.FC<AppsCatalogPageProps> = ({
                   key={cat.id}
                   type="button"
                   onClick={() => setSelectedCategory(cat.id)}
-                  className={`px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-colors border ${
+                  className={`px-4 py-2 rounded-full text-xs whitespace-nowrap transition-all border cursor-pointer ${
                     isActive
-                      ? 'bg-indigo-600 text-white border-indigo-600'
-                      : 'bg-white dark:bg-[#111318] text-slate-600 dark:text-slate-300 border-slate-200 dark:border-white/[0.08] hover:border-indigo-500/40'
+                      ? 'bg-gradient-to-r from-emerald-500 to-teal-400 text-[#041312] font-extrabold border-emerald-400/50 shadow-[0_0_18px_-4px_rgba(16,185,129,0.5)] keep-obsidian'
+                      : 'bg-slate-100 dark:bg-[#040E10] text-slate-600 dark:text-emerald-100/70 border-slate-200 dark:border-emerald-400/20 hover:border-emerald-400/45 font-bold'
                   }`}
                 >
                   {isAr ? cat.name.ar : cat.name.en || cat.name.ar} ({count})
@@ -450,14 +451,14 @@ export const AppsCatalogPage: React.FC<AppsCatalogPageProps> = ({
 
       {/* Main Content */}
       {publishedApps.length === 0 ? (
-        <div className="rounded-2xl bg-white dark:bg-[#111318] border border-slate-200 dark:border-white/[0.08] p-12 text-center max-w-xl mx-auto">
-          <div className="w-14 h-14 rounded-2xl bg-indigo-50 dark:bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center mx-auto mb-4">
+        <div className="rounded-3xl emerald-glass-card p-12 text-center max-w-xl mx-auto">
+          <div className="w-14 h-14 rounded-2xl bg-emerald-500/12 border border-emerald-400/30 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mx-auto mb-4">
             <AppWindow className="w-7 h-7" />
           </div>
           <h2 className="text-lg font-bold text-slate-900 dark:text-white">
             {isAr ? 'لا توجد برامج أو تطبيقات منشورة حالياً' : 'No published software or apps yet'}
           </h2>
-          <p className="text-sm text-slate-500 dark:text-[#9297A3] mt-2">
+          <p className="text-sm text-slate-500 dark:text-emerald-100/65 mt-2">
             {isAr
               ? 'يمكنك إضافة الأقسام والبرامج والتطبيقات والتحكم بها مباشرة من لوحة التحكم.'
               : 'Software items and sections can be added and managed directly from the Admin Dashboard.'}
@@ -465,12 +466,12 @@ export const AppsCatalogPage: React.FC<AppsCatalogPageProps> = ({
         </div>
       ) : hasActiveFilter ? (
         filteredApps.length === 0 ? (
-          <div className="rounded-2xl bg-white dark:bg-[#111318] border border-slate-200 dark:border-white/[0.08] p-10 text-center max-w-lg mx-auto">
-            <FolderOpen className="w-10 h-10 text-slate-400 mx-auto mb-3" />
+          <div className="rounded-3xl emerald-glass-card p-10 text-center max-w-lg mx-auto">
+            <FolderOpen className="w-10 h-10 text-emerald-500 mx-auto mb-3" />
             <h3 className="text-base font-bold text-slate-900 dark:text-white">
               {isAr ? 'لا توجد نتائج مطابقة للبحث' : 'No matching apps found'}
             </h3>
-            <p className="text-sm text-slate-500 dark:text-[#9297A3] mt-1">
+            <p className="text-sm text-slate-500 dark:text-emerald-100/65 mt-1">
               {isAr ? 'جرب تغيير القسم أو كلمات البحث.' : 'Try adjusting your search query or section filter.'}
             </p>
             <button
@@ -481,7 +482,7 @@ export const AppsCatalogPage: React.FC<AppsCatalogPageProps> = ({
                 setSelectedPlatform('all');
                 setSelectedPricing('all');
               }}
-              className="mt-4 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition-colors"
+              className="mt-4 px-5 py-2 rounded-full emerald-cta-btn text-white text-xs font-bold cursor-pointer keep-white"
             >
               {isAr ? 'إعادة ضبط الفلاتر' : 'Reset Filters'}
             </button>
@@ -533,15 +534,15 @@ export const AppsCatalogPage: React.FC<AppsCatalogPageProps> = ({
 
         return (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-md"
           onClick={() => setActiveApp(null)}
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl bg-white dark:bg-[#111318] border border-slate-200 dark:border-white/10 shadow-2xl"
+            className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-3xl bg-white dark:bg-[#071618] border border-slate-200 dark:border-emerald-400/25 shadow-2xl"
           >
             {hasModalImages && (
-              <div className="p-3 sm:p-4 border-b border-slate-200 dark:border-white/10 bg-slate-50/70 dark:bg-[#0B0D12]">
+              <div className="p-3 sm:p-4 border-b border-slate-200 dark:border-emerald-400/15 bg-slate-50/70 dark:bg-[#040D0F]">
                 <ImageGalleryCarousel
                   images={modalImages}
                   alt={isAr ? activeApp.name.ar : activeApp.name.en || activeApp.name.ar}
@@ -551,7 +552,7 @@ export const AppsCatalogPage: React.FC<AppsCatalogPageProps> = ({
                     <button
                       type="button"
                       onClick={() => setActiveApp(null)}
-                      className="p-2 rounded-xl bg-black/65 hover:bg-black/85 text-white transition-colors cursor-pointer"
+                      className="p-2 rounded-full bg-black/65 hover:bg-black/85 text-white transition-colors cursor-pointer"
                       aria-label={isAr ? 'إغلاق' : 'Close'}
                     >
                       <X className="w-4 h-4" />
@@ -564,7 +565,7 @@ export const AppsCatalogPage: React.FC<AppsCatalogPageProps> = ({
             <div className="p-6 space-y-6">
               <div className="flex items-start justify-between gap-4">
                 <div className="flex items-start gap-4">
-                  <div className="w-14 h-14 rounded-2xl bg-slate-100 dark:bg-[#181B22] border border-slate-200 dark:border-white/10 flex items-center justify-center shrink-0 overflow-hidden p-1">
+                  <div className="w-14 h-14 rounded-2xl bg-slate-100 dark:bg-[#040E10] border border-slate-200 dark:border-emerald-400/25 flex items-center justify-center shrink-0 overflow-hidden p-1.5">
                     <img
                       src={modalIconUrl}
                       alt={isAr ? activeApp.name.ar : activeApp.name.en}
@@ -578,10 +579,10 @@ export const AppsCatalogPage: React.FC<AppsCatalogPageProps> = ({
                     />
                   </div>
                   <div>
-                    <h2 className="text-xl font-black text-slate-900 dark:text-white">
+                    <h2 className="text-xl font-black text-slate-900 dark:text-white font-arabic">
                       {isAr ? activeApp.name.ar : activeApp.name.en || activeApp.name.ar}
                     </h2>
-                    <p className="text-xs text-slate-500 dark:text-[#9297A3] mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-1">
+                    <p className="text-xs text-slate-500 dark:text-emerald-100/65 mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-1 font-mono tabular-nums">
                       <span>
                         {isAr
                           ? PLATFORM_LABELS[activeApp.platform].ar
@@ -600,7 +601,7 @@ export const AppsCatalogPage: React.FC<AppsCatalogPageProps> = ({
                         </>
                       )}
                       <span>·</span>
-                      <span className="font-semibold text-indigo-600 dark:text-indigo-400">
+                      <span className="font-bold text-emerald-600 dark:text-emerald-400">
                         {formatPricingText(activeApp)}
                       </span>
                       {typeof activeApp.downloadCount === 'number' && activeApp.downloadCount > 0 && (
@@ -619,7 +620,7 @@ export const AppsCatalogPage: React.FC<AppsCatalogPageProps> = ({
                   <button
                     type="button"
                     onClick={() => setActiveApp(null)}
-                    className="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-white/10 text-slate-500 dark:text-zinc-400 transition-colors"
+                    className="p-2 rounded-full bg-slate-100 dark:bg-emerald-400/10 hover:bg-slate-200 dark:hover:bg-emerald-400/20 text-slate-500 dark:text-emerald-200 transition-colors cursor-pointer"
                     aria-label={isAr ? 'إغلاق' : 'Close'}
                   >
                     <X className="w-5 h-5" />
@@ -631,7 +632,7 @@ export const AppsCatalogPage: React.FC<AppsCatalogPageProps> = ({
                 <h3 className="text-sm font-bold text-slate-900 dark:text-white">
                   {isAr ? 'عن البرنامج / التطبيق' : 'About'}
                 </h3>
-                <p className="text-sm text-slate-600 dark:text-[#B0B5C0] leading-relaxed whitespace-pre-line">
+                <p className="text-sm text-slate-600 dark:text-emerald-50/80 leading-relaxed whitespace-pre-line">
                   {(isAr
                     ? activeApp.description?.ar || activeApp.shortDescription.ar
                     : activeApp.description?.en || activeApp.shortDescription.en) ||
@@ -649,9 +650,9 @@ export const AppsCatalogPage: React.FC<AppsCatalogPageProps> = ({
                       (feat, idx) => (
                         <li
                           key={idx}
-                          className="flex items-start gap-2 text-sm text-slate-700 dark:text-slate-300"
+                          className="flex items-start gap-2 text-sm text-slate-700 dark:text-emerald-50/85"
                         >
-                          <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
+                          <CheckCircle2 className="w-4 h-4 text-emerald-500 dark:text-emerald-400 shrink-0 mt-0.5" />
                           <span>{feat}</span>
                         </li>
                       )
@@ -661,11 +662,11 @@ export const AppsCatalogPage: React.FC<AppsCatalogPageProps> = ({
               )}
 
               {(activeApp.requirements?.ar || activeApp.requirements?.en) && (
-                <div className="p-4 rounded-xl bg-slate-50 dark:bg-[#08090B] border border-slate-200 dark:border-white/[0.06]">
-                  <p className="text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+                <div className="p-4 rounded-2xl bg-slate-50 dark:bg-[#040E10] border border-slate-200 dark:border-emerald-400/20">
+                  <p className="text-xs font-bold text-slate-700 dark:text-emerald-300 mb-1">
                     {isAr ? 'متطلبات التشغيل' : 'System Requirements'}
                   </p>
-                  <p className="text-xs text-slate-600 dark:text-[#9297A3] leading-relaxed">
+                  <p className="text-xs text-slate-600 dark:text-emerald-100/70 leading-relaxed">
                     {isAr
                       ? activeApp.requirements?.ar || activeApp.requirements?.en
                       : activeApp.requirements?.en || activeApp.requirements?.ar}
@@ -673,17 +674,17 @@ export const AppsCatalogPage: React.FC<AppsCatalogPageProps> = ({
                 </div>
               )}
 
-              <div className="pt-4 border-t border-slate-200 dark:border-white/[0.08] flex flex-wrap items-center gap-3">
+              <div className="pt-4 border-t border-slate-200 dark:border-emerald-400/15 flex flex-wrap items-center gap-3">
                 {activeApp.downloadUrl && (
                   <a
                     href={activeApp.downloadUrl}
                     target="_blank"
                     rel="noopener noreferrer"
                     onClick={() => handleDownloadClick(activeApp)}
-                    className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-bold transition-colors"
+                    className="inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-full emerald-cta-btn text-white text-sm font-bold keep-white"
                   >
-                    <Download className="w-4 h-4" />
-                    <span>{isAr ? 'تحميل مباشر الآن' : 'Download Now'}</span>
+                    <Download className="w-4 h-4 text-white" />
+                    <span className="text-white">{isAr ? 'تحميل مباشر الآن' : 'Download Now'}</span>
                   </a>
                 )}
 
@@ -692,7 +693,7 @@ export const AppsCatalogPage: React.FC<AppsCatalogPageProps> = ({
                     href={activeApp.demoUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-950 hover:bg-slate-800 dark:hover:bg-slate-200 text-sm font-bold transition-colors"
+                    className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-emerald-500/12 hover:bg-emerald-500/22 text-emerald-700 dark:text-emerald-200 border border-emerald-400/35 text-sm font-bold transition-colors"
                   >
                     <ExternalLink className="w-4 h-4" />
                     <span>{isAr ? 'معاينة / فتح الرابط' : 'Open Live Link'}</span>
@@ -711,7 +712,7 @@ export const AppsCatalogPage: React.FC<AppsCatalogPageProps> = ({
                         isAr ? `طلب نسخة / استفسار عن: ${appTitle}` : `App Inquiry: ${appTitle}`
                       );
                     }}
-                    className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-white/[0.06] hover:bg-slate-200 dark:hover:bg-white/[0.12] text-slate-800 dark:text-slate-200 text-sm font-semibold transition-colors"
+                    className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-slate-100 dark:bg-emerald-400/10 hover:bg-slate-200 dark:hover:bg-emerald-400/20 text-slate-800 dark:text-emerald-100 border border-slate-200 dark:border-emerald-400/25 text-sm font-semibold transition-colors cursor-pointer"
                   >
                     <MessageSquare className="w-4 h-4" />
                     <span>{isAr ? 'طلب نسخة / تواصل' : 'Request / Contact'}</span>

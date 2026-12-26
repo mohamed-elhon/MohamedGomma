@@ -14,7 +14,6 @@ import {
   HardDrive,
   Sparkles,
   Palette,
-  Terminal,
   Cpu,
 } from 'lucide-react';
 
@@ -48,42 +47,47 @@ export const TechConstellation: React.FC<TechConstellationProps> = ({ language }
     { id: 'ai', label: t.tech.ai },
   ];
 
-  const filteredTech = selectedCategory === 'all'
-    ? techStackData
-    : techStackData.filter((item) => item.category === selectedCategory);
+  const filteredTech =
+    selectedCategory === 'all'
+      ? techStackData
+      : techStackData.filter((item) => item.category === selectedCategory);
 
   return (
-    <section id="tech" className="py-14 sm:py-24 max-w-7xl mx-auto px-4 sm:px-6 relative">
-      
-      {/* Section Header */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 sm:mb-12 gap-4">
-        <div className="max-w-2xl">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-xs font-semibold text-emerald-400 mb-3">
+    <section id="tech" className="py-8 sm:py-12 max-w-7xl mx-auto px-4 sm:px-6 relative">
+      <div className="relative rounded-3xl emerald-glass-card p-6 sm:p-8 lg:p-10 overflow-hidden">
+        {/* Specular emerald top border glow */}
+        <div className="pointer-events-none absolute inset-x-16 top-0 h-px bg-gradient-to-r from-transparent via-emerald-400/60 to-transparent" />
+        <div className="pointer-events-none absolute -bottom-24 left-1/2 -translate-x-1/2 w-[500px] h-40 bg-emerald-500/12 blur-[90px] rounded-full" />
+
+        {/* Centered Section Header */}
+        <div className="relative z-10 text-center max-w-2xl mx-auto mb-7 space-y-2.5">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-emerald-500/12 border border-emerald-400/35 text-xs font-bold text-emerald-700 dark:text-emerald-300">
             <Cpu className="w-3.5 h-3.5" />
             <span>{t.tech.sectionLabel}</span>
           </div>
 
-          <h2 className="text-2xl sm:text-4xl font-bold tracking-tight text-white font-arabic">
+          <h2 className="text-xl sm:text-3xl font-black tracking-tight text-slate-900 dark:text-white font-arabic text-balance">
             {t.tech.title}
           </h2>
 
-          <p className="text-xs sm:text-sm text-[#9297A3] mt-2 leading-relaxed">
+          <p className="text-xs sm:text-sm text-slate-600 dark:text-emerald-100/65 leading-relaxed">
             {t.tech.subtitle}
           </p>
         </div>
 
-        {/* Category switcher */}
-        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 -mx-4 px-4 sm:mx-0 sm:px-0">
+        {/* Category Filter Tabs */}
+        <div className="relative z-10 flex items-center justify-center gap-1.5 flex-wrap mb-7">
           {categories.map((cat) => {
             const isActive = selectedCategory === cat.id;
             return (
               <button
                 key={cat.id}
+                type="button"
                 onClick={() => setSelectedCategory(cat.id)}
-                className={`px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-all ${
+                className={`px-3.5 py-1.5 rounded-full text-xs whitespace-nowrap transition-all cursor-pointer ${
                   isActive
-                    ? 'bg-emerald-600 text-white font-bold shadow-md shadow-emerald-950/40'
-                    : 'bg-[#111318] text-[#9297A3] hover:text-white border border-white/5'
+                    ? 'bg-gradient-to-r from-emerald-500 to-teal-400 text-[#041312] font-extrabold shadow-[0_0_20px_-4px_rgba(16,185,129,0.55)] keep-obsidian'
+                    : 'bg-slate-100/90 dark:bg-[#051214]/90 text-slate-600 dark:text-emerald-100/70 hover:text-slate-900 dark:hover:text-white border border-slate-200 dark:border-emerald-400/20 hover:border-emerald-400/45 font-semibold'
                 }`}
               >
                 {cat.label}
@@ -91,53 +95,46 @@ export const TechConstellation: React.FC<TechConstellationProps> = ({ language }
             );
           })}
         </div>
-      </div>
 
-      {/* Tech Stack Interactive Grid */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
-        {filteredTech.map((tech, idx) => {
-          const Icon = iconMap[tech.icon] || Code2;
-          return (
-            <motion.div
-              key={tech.name}
-              layout
-              initial={{ opacity: 0, scale: 0.9 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.25, delay: idx * 0.03 }}
-              className="p-4 rounded-2xl bg-[#111318] border border-white/5 hover:border-emerald-500/30 flex flex-col justify-between glass-card-hover group relative overflow-hidden"
-            >
-              {/* Subtle top indicator bar */}
-              <div
-                className="absolute top-0 inset-x-0 h-0.5 opacity-40 group-hover:opacity-100 transition-opacity"
-                style={{ backgroundColor: tech.color }}
-              />
+        {/* Tech Stack Interactive Grid */}
+        <div className="relative z-10 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
+          {filteredTech.map((tech, idx) => {
+            const Icon = iconMap[tech.icon] || Code2;
+            return (
+              <motion.div
+                key={tech.name}
+                layout
+                initial={{ opacity: 0, scale: 0.94 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ duration: 0.22, delay: idx * 0.025 }}
+                className="p-4 rounded-2xl bg-white/80 dark:bg-[#051214]/85 border border-slate-200 dark:border-emerald-400/20 hover:border-emerald-400/55 flex flex-col justify-between glass-card-hover group relative overflow-hidden"
+              >
+                <div className="flex items-center justify-between gap-2 mb-3">
+                  <div
+                    className="w-10 h-10 rounded-xl flex items-center justify-center transition-transform duration-200 group-hover:scale-110 border border-white/10"
+                    style={{ backgroundColor: `${tech.color}18`, color: tech.color }}
+                  >
+                    <Icon className="w-5 h-5" />
+                  </div>
 
-              <div className="flex items-center justify-between mb-3">
-                <div
-                  className="w-10 h-10 rounded-xl flex items-center justify-center transition-transform group-hover:scale-110"
-                  style={{ backgroundColor: `${tech.color}15`, color: tech.color }}
-                >
-                  <Icon className="w-5 h-5" />
+                  <span className="text-[10px] font-semibold text-slate-500 dark:text-emerald-200/60 truncate">
+                    {tech.categoryLabel[language]}
+                  </span>
                 </div>
 
-                <span className="text-[10px] font-mono text-zinc-500 group-hover:text-zinc-300">
-                  {tech.categoryLabel[language]}
-                </span>
-              </div>
-
-              <div>
-                <h3 className="text-xs sm:text-sm font-bold text-zinc-100 tracking-tight leading-snug group-hover:text-white">
-                  {tech.name}
-                </h3>
-                <p className="text-[10px] text-[#9297A3] mt-1 line-clamp-2 leading-relaxed">
-                  {tech.experience}
-                </p>
-              </div>
-            </motion.div>
-          );
-        })}
+                <div>
+                  <h3 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white tracking-tight leading-snug group-hover:text-emerald-600 dark:group-hover:text-emerald-300 transition-colors">
+                    {tech.name}
+                  </h3>
+                  <p className="text-[11px] text-slate-500 dark:text-emerald-100/60 mt-1 line-clamp-2 leading-relaxed">
+                    {tech.experience}
+                  </p>
+                </div>
+              </motion.div>
+            );
+          })}
+        </div>
       </div>
-
     </section>
   );
 };

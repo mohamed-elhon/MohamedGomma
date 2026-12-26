@@ -102,18 +102,16 @@ export const NewsTicker: React.FC<NewsTickerProps> = ({ language, onNavigate }) 
   return (
     <div
       id="site-news-ticker-bar"
-      className="relative z-30 w-full pt-[54px] sm:pt-[62px] bg-slate-50/95 dark:bg-[#07090E]/95 backdrop-blur-md border-b border-slate-200 dark:border-emerald-500/20 text-slate-800 dark:text-white shadow-xs transition-all overflow-hidden"
+      className="relative z-30 w-full pt-[54px] sm:pt-[62px] bg-white/85 dark:bg-[#051012]/90 backdrop-blur-xl border-b border-slate-200 dark:border-emerald-400/15 text-slate-800 dark:text-white shadow-xs transition-all overflow-hidden"
     >
       {/* Subtle glowing ambient gradient */}
-      <div className="absolute inset-0 bg-gradient-to-r from-emerald-500/10 dark:from-emerald-900/30 via-teal-500/5 dark:via-teal-900/20 to-cyan-500/5 dark:to-cyan-900/20 opacity-70 pointer-events-none" />
+      <div className="absolute inset-0 bg-gradient-to-r from-emerald-500/10 dark:from-emerald-500/15 via-teal-500/5 dark:via-teal-500/10 to-emerald-500/5 opacity-80 pointer-events-none" />
 
       <div className="max-w-7xl mx-auto px-3 sm:px-6 flex items-center h-10 sm:h-11 relative">
-        
-        {/* Ticker Header Label (Sticky on the leading side) */}
-        <div className="flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1 rounded-full bg-gradient-to-r from-emerald-600 to-teal-700 text-white font-bold text-[11px] sm:text-xs shrink-0 shadow-md shadow-emerald-950/40 z-10 font-arabic border border-emerald-400/30 keep-white">
-          <HeaderIcon className="w-3.5 h-3.5 text-amber-300 animate-pulse shrink-0" />
-          <span className="whitespace-nowrap font-medium text-white">{labelText}</span>
-          <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping ms-0.5 hidden sm:inline-block" />
+        {/* Ticker Header Label */}
+        <div className="flex items-center gap-1.5 sm:gap-2 px-3 py-1 rounded-full bg-gradient-to-r from-emerald-500 to-teal-500 text-[#041312] font-bold text-[11px] sm:text-xs shrink-0 shadow-[0_0_16px_-4px_rgba(16,185,129,0.5)] z-10 font-arabic keep-obsidian">
+          <HeaderIcon className="w-3.5 h-3.5 text-[#041312] shrink-0" />
+          <span className="whitespace-nowrap font-bold text-[#041312]">{labelText}</span>
         </div>
 
         {/* Marquee Track Container */}
@@ -123,8 +121,8 @@ export const NewsTicker: React.FC<NewsTickerProps> = ({ language, onNavigate }) 
           onMouseLeave={() => tickerConfig.pauseOnHover !== false && setIsPaused(false)}
         >
           {/* Left/Right Fade Gradient Masks */}
-          <div className="absolute start-0 top-0 bottom-0 w-8 sm:w-12 bg-gradient-to-r from-slate-50 dark:from-[#07090E] to-transparent z-10 pointer-events-none" />
-          <div className="absolute end-0 top-0 bottom-0 w-8 sm:w-12 bg-gradient-to-l from-slate-50 dark:from-[#07090E] to-transparent z-10 pointer-events-none" />
+          <div className="absolute start-0 top-0 bottom-0 w-8 sm:w-12 bg-gradient-to-r from-white dark:from-[#051012] to-transparent z-10 pointer-events-none" />
+          <div className="absolute end-0 top-0 bottom-0 w-8 sm:w-12 bg-gradient-to-l from-white dark:from-[#051012] to-transparent z-10 pointer-events-none" />
 
           <motion.div
             className="flex items-center gap-6 sm:gap-8 whitespace-nowrap cursor-pointer select-none"

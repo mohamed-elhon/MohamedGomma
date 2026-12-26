@@ -28,10 +28,11 @@ export const LoadingScreen: React.FC<LoadingScreenProps> = ({ onComplete, langua
           initial={{ opacity: 1 }}
           exit={{ opacity: 0, scale: 0.98 }}
           transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-          className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#08090B] text-[#F5F5F5] select-none"
+          className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#040A0B] text-[#F3FAF8] select-none overflow-hidden"
         >
-          {/* Subtle radial background glow */}
-          <div className="absolute w-72 h-72 rounded-full bg-emerald-600/15 blur-3xl pointer-events-none" />
+          {/* Subtle emerald-teal radial ambient glow */}
+          <div className="absolute w-80 h-80 rounded-full bg-emerald-500/18 blur-[100px] pointer-events-none" />
+          <div className="absolute w-56 h-56 rounded-full bg-teal-400/12 blur-[80px] translate-x-16 -translate-y-10 pointer-events-none" />
 
           <motion.div
             initial={{ scale: 0.85, opacity: 0 }}
@@ -55,19 +56,19 @@ export const LoadingScreen: React.FC<LoadingScreenProps> = ({ onComplete, langua
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 transition={{ delay: 0.35, duration: 0.4 }}
-                className="text-xs text-[#9297A3] font-medium tracking-wide mt-1"
+                className="text-xs text-emerald-300/80 font-medium tracking-wide mt-1"
               >
                 {language === 'ar' ? 'ستوديو التصميم والحلول الرقمية' : 'Digital Design & Solutions Studio'}
               </motion.p>
             </div>
 
-            {/* Sleek loading bar */}
-            <div className="w-36 h-1 bg-[#111318] rounded-full overflow-hidden mt-3 relative border border-white/5">
+            {/* Sleek luminous emerald loading bar */}
+            <div className="w-40 h-1 bg-[#091A1D] rounded-full overflow-hidden mt-3 relative border border-emerald-400/20">
               <motion.div
                 initial={{ x: '-100%' }}
                 animate={{ x: '100%' }}
                 transition={{ repeat: Infinity, duration: 0.9, ease: 'easeInOut' }}
-                className="w-full h-full bg-gradient-to-r from-transparent via-emerald-400 to-transparent"
+                className="w-full h-full bg-gradient-to-r from-transparent via-emerald-400 to-teal-300"
               />
             </div>
           </motion.div>

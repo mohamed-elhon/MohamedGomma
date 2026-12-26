@@ -46,7 +46,6 @@ export const ProjectExplorer: React.FC<ProjectExplorerProps> = ({
   const isPreview = mode === 'preview';
   const ArrowIcon = isRtl ? ArrowLeft : ArrowRight;
 
-  // Public published projects (ordered by CMS sortOrder)
   const publishedProjects = useMemo(
     () => (projects ?? []).filter((p) => p.published !== false),
     [projects]
@@ -55,7 +54,6 @@ export const ProjectExplorer: React.FC<ProjectExplorerProps> = ({
   const effectiveCategories =
     categories && categories.length > 0 ? categories : initialCategories;
 
-  // Calculate project counts per category
   const getCategoryCount = (slug: string) => {
     if (slug === 'all') return publishedProjects.length;
     return publishedProjects.filter(
@@ -127,18 +125,18 @@ export const ProjectExplorer: React.FC<ProjectExplorerProps> = ({
     >
       {/* Header Area */}
       {isPreview ? (
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-6 sm:mb-8 gap-4">
-          <div className="max-w-2xl">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-xs font-semibold text-emerald-600 dark:text-emerald-400 mb-2.5">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-7 sm:mb-9 gap-4">
+          <div className="max-w-2xl space-y-2">
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/12 border border-emerald-400/35 text-xs font-bold text-emerald-700 dark:text-emerald-300">
               <Sparkles className="w-3.5 h-3.5" />
               <span>{t.work.sectionLabel}</span>
             </div>
 
-            <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-white font-arabic">
+            <h2 className="text-2xl sm:text-3xl font-black tracking-tight text-slate-900 dark:text-white font-arabic text-balance">
               {t.work.title}
             </h2>
 
-            <p className="text-xs sm:text-sm text-slate-600 dark:text-[#9297A3] mt-1.5 leading-relaxed">
+            <p className="text-xs sm:text-sm text-slate-600 dark:text-emerald-100/65 leading-relaxed">
               {t.work.subtitle}
             </p>
           </div>
@@ -147,12 +145,10 @@ export const ProjectExplorer: React.FC<ProjectExplorerProps> = ({
             <button
               type="button"
               onClick={onViewAllClick}
-              className="self-start sm:self-end inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-100 dark:bg-[#111318] hover:bg-emerald-600 text-slate-800 dark:text-zinc-200 hover:text-white border border-slate-200 dark:border-white/10 text-xs font-bold transition-all cursor-pointer shrink-0"
+              className="self-start sm:self-end inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white/85 dark:bg-[#07181A]/85 hover:bg-emerald-500/15 text-slate-800 dark:text-emerald-200 border border-slate-200 dark:border-emerald-400/30 hover:border-emerald-400/70 text-xs font-bold transition-all cursor-pointer shrink-0 shadow-xs hover:shadow-[0_0_20px_-6px_rgba(16,185,129,0.45)]"
             >
-              <SlidersHorizontal className="w-3.5 h-3.5" />
-              <span>
-                {isRtl ? 'صفحة المشاريع والفلاتر' : 'All Projects & Filters'}
-              </span>
+              <SlidersHorizontal className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+              <span>{isRtl ? 'صفحة المشاريع والفلاتر' : 'All Projects & Filters'}</span>
               <ArrowIcon className="w-3.5 h-3.5" />
             </button>
           )}
@@ -161,38 +157,36 @@ export const ProjectExplorer: React.FC<ProjectExplorerProps> = ({
         /* Dedicated Projects Page Header & Filter Toolbar */
         <div className="mb-8 sm:mb-10 space-y-6">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-            <div className="max-w-2xl">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-xs font-semibold text-emerald-600 dark:text-emerald-400 mb-3">
+            <div className="max-w-2xl space-y-2.5">
+              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/12 border border-emerald-400/35 text-xs font-bold text-emerald-700 dark:text-emerald-300">
                 <Layers className="w-3.5 h-3.5" />
-                <span>
-                  {isRtl ? 'معرض الأعمال الكامل' : 'Complete Projects Showcase'}
-                </span>
+                <span>{isRtl ? 'معرض الأعمال الكامل' : 'Complete Projects Showcase'}</span>
               </div>
 
-              <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white font-arabic">
+              <h1 className="text-2xl sm:text-4xl font-black tracking-tight text-slate-900 dark:text-white font-arabic text-balance">
                 {t.work.title}
               </h1>
 
-              <p className="text-xs sm:text-sm text-slate-600 dark:text-[#9297A3] mt-2 leading-relaxed">
+              <p className="text-xs sm:text-sm text-slate-600 dark:text-emerald-100/65 leading-relaxed">
                 {t.work.subtitle}
               </p>
             </div>
 
-            {/* Summary Stats Badges */}
-            <div className="flex items-center gap-2.5 shrink-0">
-              <div className="px-3.5 py-2 rounded-2xl bg-white dark:bg-[#111318] border border-slate-200 dark:border-white/5 text-center shadow-xs">
-                <div className="text-base sm:text-lg font-extrabold text-emerald-600 dark:text-emerald-400 font-mono leading-none">
+            {/* Summary Stats */}
+            <div className="flex items-center gap-3 shrink-0">
+              <div className="px-4 py-2.5 rounded-2xl emerald-glass-card text-center">
+                <div className="text-lg font-black text-emerald-600 dark:text-emerald-400 font-mono tabular-nums leading-none">
                   {publishedProjects.length}
                 </div>
-                <div className="text-[10px] text-slate-500 dark:text-[#9297A3] mt-1">
+                <div className="text-[11px] text-slate-500 dark:text-emerald-100/60 mt-1">
                   {isRtl ? 'إجمالي المشاريع' : 'Total Projects'}
                 </div>
               </div>
-              <div className="px-3.5 py-2 rounded-2xl bg-white dark:bg-[#111318] border border-slate-200 dark:border-white/5 text-center shadow-xs">
-                <div className="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white font-mono leading-none">
+              <div className="px-4 py-2.5 rounded-2xl emerald-glass-card text-center">
+                <div className="text-lg font-black text-slate-900 dark:text-white font-mono tabular-nums leading-none">
                   {effectiveCategories.length}
                 </div>
-                <div className="text-[10px] text-slate-500 dark:text-[#9297A3] mt-1">
+                <div className="text-[11px] text-slate-500 dark:text-emerald-100/60 mt-1">
                   {isRtl ? 'تصنيفات' : 'Categories'}
                 </div>
               </div>
@@ -200,11 +194,10 @@ export const ProjectExplorer: React.FC<ProjectExplorerProps> = ({
           </div>
 
           {/* Search & Category Filter Card */}
-          <div className="p-3.5 sm:p-4 rounded-2xl bg-white dark:bg-[#111318] border border-slate-200 dark:border-white/5 shadow-xs space-y-3.5">
+          <div className="p-4 sm:p-5 rounded-3xl emerald-glass-card space-y-4">
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-              {/* Search Box */}
               <div className="relative flex-1">
-                <Search className="w-4 h-4 absolute start-3.5 top-1/2 -translate-y-1/2 text-slate-400 dark:text-zinc-500 pointer-events-none" />
+                <Search className="w-4 h-4 absolute start-3.5 top-1/2 -translate-y-1/2 text-slate-400 dark:text-emerald-300/60 pointer-events-none" />
                 <input
                   type="text"
                   value={searchQuery}
@@ -214,23 +207,22 @@ export const ProjectExplorer: React.FC<ProjectExplorerProps> = ({
                       ? 'ابحث باسم المشروع أو التقنية (مثل: React, CRM, متجر)...'
                       : 'Search by project title, keyword, or tech stack...'
                   }
-                  className="w-full ps-10 pe-9 py-2.5 rounded-xl bg-slate-50 dark:bg-[#08090B] border border-slate-200 dark:border-white/10 text-xs sm:text-sm text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-zinc-500 focus:outline-none focus:border-emerald-500 transition-colors"
+                  className="w-full ps-10 pe-9 py-2.5 rounded-xl bg-slate-50 dark:bg-[#040E10] border border-slate-200 dark:border-emerald-400/20 text-xs sm:text-sm text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-emerald-100/40 focus:outline-none focus:border-emerald-400 transition-colors"
                 />
                 {searchQuery && (
                   <button
                     type="button"
                     onClick={() => setSearchQuery('')}
                     aria-label={isRtl ? 'مسح البحث' : 'Clear search'}
-                    className="absolute end-2.5 top-1/2 -translate-y-1/2 p-1 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-200 dark:hover:bg-white/10 transition-colors"
+                    className="absolute end-2.5 top-1/2 -translate-y-1/2 p-1 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-200 dark:hover:bg-emerald-400/15 transition-colors cursor-pointer"
                   >
                     <X className="w-3.5 h-3.5" />
                   </button>
                 )}
               </div>
 
-              {/* Active Result Counter & Reset */}
               <div className="flex items-center justify-between sm:justify-end gap-2 shrink-0 px-1">
-                <span className="text-[11px] sm:text-xs text-slate-500 dark:text-[#9297A3] font-mono">
+                <span className="text-[11px] sm:text-xs text-slate-500 dark:text-emerald-100/65 font-mono tabular-nums">
                   {t.work.showingProjects}{' '}
                   <strong className="text-slate-900 dark:text-white font-bold">
                     {filteredProjects.length}
@@ -244,7 +236,7 @@ export const ProjectExplorer: React.FC<ProjectExplorerProps> = ({
                   <button
                     type="button"
                     onClick={resetFilters}
-                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/20 text-[11px] font-bold transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/25 text-[11px] font-bold transition-colors cursor-pointer"
                   >
                     <RefreshCw className="w-3 h-3" />
                     <span>{isRtl ? 'إعادة ضبط' : 'Reset'}</span>
@@ -254,7 +246,7 @@ export const ProjectExplorer: React.FC<ProjectExplorerProps> = ({
             </div>
 
             {/* Category Filter Tabs */}
-            <div className="flex items-center gap-1.5 flex-wrap pt-1 border-t border-slate-100 dark:border-white/5">
+            <div className="flex items-center gap-1.5 flex-wrap pt-2 border-t border-slate-200/70 dark:border-emerald-400/15">
               {filterButtons.map((btn) => {
                 const isActive = selectedCategory === btn.id;
                 return (
@@ -262,18 +254,18 @@ export const ProjectExplorer: React.FC<ProjectExplorerProps> = ({
                     key={btn.id}
                     type="button"
                     onClick={() => setSelectedCategory(btn.id)}
-                    className={`px-3 py-1.5 rounded-xl text-xs font-medium whitespace-nowrap transition-all inline-flex items-center gap-1.5 cursor-pointer ${
+                    className={`px-3.5 py-1.5 rounded-full text-xs whitespace-nowrap transition-all inline-flex items-center gap-1.5 cursor-pointer ${
                       isActive
-                        ? 'bg-emerald-600 text-white font-semibold shadow-sm shadow-emerald-950/30 border border-emerald-500/40'
-                        : 'bg-slate-100 dark:bg-[#08090B] text-slate-700 dark:text-[#9297A3] hover:text-slate-900 dark:hover:text-white border border-slate-200 dark:border-white/5 hover:border-emerald-500/30'
+                        ? 'bg-gradient-to-r from-emerald-500 to-teal-400 text-[#041312] font-extrabold shadow-[0_0_18px_-4px_rgba(16,185,129,0.5)] keep-obsidian'
+                        : 'bg-slate-100 dark:bg-[#040E10] text-slate-700 dark:text-emerald-100/70 hover:text-slate-900 dark:hover:text-white border border-slate-200 dark:border-emerald-400/20 hover:border-emerald-400/45 font-semibold'
                     }`}
                   >
                     <span>{btn.label}</span>
                     <span
-                      className={`text-[10px] px-1.5 py-0.5 rounded-md font-mono leading-none ${
+                      className={`text-[10px] px-1.5 py-0.5 rounded-full font-mono tabular-nums leading-none ${
                         isActive
-                          ? 'bg-white/20 text-white'
-                          : 'bg-slate-200/80 dark:bg-white/5 text-slate-600 dark:text-zinc-400'
+                          ? 'bg-black/15 text-[#041312]'
+                          : 'bg-slate-200/80 dark:bg-emerald-400/10 text-slate-600 dark:text-emerald-300'
                       }`}
                     >
                       {btn.count}
@@ -288,8 +280,8 @@ export const ProjectExplorer: React.FC<ProjectExplorerProps> = ({
 
       {/* Projects Grid or Friendly Empty State */}
       {displayedProjects.length === 0 ? (
-        <div className="p-8 sm:p-12 rounded-3xl bg-white dark:bg-[#111318] border border-slate-200 dark:border-white/5 text-center max-w-xl mx-auto space-y-4 shadow-sm">
-          <div className="w-12 h-12 rounded-2xl bg-emerald-500/10 text-emerald-500 dark:text-emerald-400 border border-emerald-500/20 flex items-center justify-center mx-auto">
+        <div className="p-8 sm:p-12 rounded-3xl emerald-glass-card text-center max-w-xl mx-auto space-y-4">
+          <div className="w-12 h-12 rounded-2xl bg-emerald-500/12 text-emerald-600 dark:text-emerald-400 border border-emerald-400/30 flex items-center justify-center mx-auto">
             <FolderGit2 className="w-6 h-6" />
           </div>
           <h3 className="text-base font-bold text-slate-900 dark:text-white">
@@ -297,7 +289,7 @@ export const ProjectExplorer: React.FC<ProjectExplorerProps> = ({
               ? 'لا توجد مشاريع مطابقة للبحث أو التصنيف المحدد'
               : 'No projects match your current filter'}
           </h3>
-          <p className="text-xs text-slate-600 dark:text-[#9297A3]">
+          <p className="text-xs text-slate-600 dark:text-emerald-100/65">
             {isRtl
               ? 'يمكنك عرض جميع المشاريع أو تجربة تصنيف آخر للاطلاع على سابقة الأعمال.'
               : 'Reset filters or choose another category to explore all portfolio projects.'}
@@ -305,30 +297,30 @@ export const ProjectExplorer: React.FC<ProjectExplorerProps> = ({
           <button
             type="button"
             onClick={resetFilters}
-            className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition-colors inline-flex items-center gap-2 cursor-pointer"
+            className="px-5 py-2.5 rounded-full emerald-cta-btn text-white text-xs font-bold inline-flex items-center gap-2 cursor-pointer keep-white"
           >
-            <RefreshCw className="w-3.5 h-3.5" />
-            <span>{isRtl ? 'عرض كافة المشاريع' : 'Show All Projects'}</span>
+            <RefreshCw className="w-3.5 h-3.5 text-white" />
+            <span className="text-white">{isRtl ? 'عرض كافة المشاريع' : 'Show All Projects'}</span>
           </button>
         </div>
       ) : (
         <>
-          {/* Compact 3-Column Grid */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-4">
+          {/* 3-Column Obsidian Emerald-Glass Grid */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
             <AnimatePresence mode="popLayout">
               {displayedProjects.map((project, index) => (
                 <motion.article
                   key={project.id}
                   layout
-                  initial={{ opacity: 0, y: 12 }}
+                  initial={{ opacity: 0, y: 14 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, scale: 0.96 }}
                   transition={{ duration: 0.28, delay: Math.min(index * 0.04, 0.24) }}
                   onClick={() => setActiveProject(project)}
-                  className="w-full rounded-2xl bg-white dark:bg-[#111318] border border-slate-200 dark:border-white/5 hover:border-emerald-500/40 overflow-hidden flex flex-col justify-between glass-card-hover group shadow-xs dark:shadow-none cursor-pointer transition-all"
+                  className="w-full rounded-3xl emerald-glass-card glass-card-hover overflow-hidden flex flex-col justify-between group cursor-pointer"
                 >
-                  {/* Card Media Banner (Full Image Display) */}
-                  <div className="relative h-48 sm:h-52 overflow-hidden bg-slate-100 dark:bg-[#08090B] border-b border-slate-200/70 dark:border-white/5 flex items-center justify-center p-2">
+                  {/* Card Media Banner (Full Uncropped Image Preserved) */}
+                  <div className="relative h-52 sm:h-56 overflow-hidden bg-slate-100 dark:bg-[#040D0F] border-b border-slate-200/70 dark:border-emerald-400/15 flex items-center justify-center p-2.5">
                     <img
                       src={project.image || FALLBACK_IMAGE}
                       alt={
@@ -337,7 +329,7 @@ export const ProjectExplorer: React.FC<ProjectExplorerProps> = ({
                         project.title?.en ||
                         ''
                       }
-                      className="w-full h-full object-contain group-hover:scale-[1.03] transition-transform duration-500 protected-image select-none"
+                      className="w-full h-full object-contain group-hover:scale-[1.03] transition-transform duration-500 protected-image select-none rounded-xl"
                       loading="lazy"
                       referrerPolicy="no-referrer"
                       draggable={false}
@@ -350,8 +342,8 @@ export const ProjectExplorer: React.FC<ProjectExplorerProps> = ({
                     />
 
                     {/* Category Badge */}
-                    <div className="absolute top-2.5 start-2.5 flex items-center gap-1.5">
-                      <span className="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-slate-900/85 dark:bg-[#08090B]/85 backdrop-blur-md text-emerald-300 border border-white/10">
+                    <div className="absolute top-3 start-3 flex items-center gap-1.5">
+                      <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-[#051818]/90 backdrop-blur-md text-emerald-300 border border-emerald-400/35 shadow-md">
                         {project.categoryLabel?.[language] ||
                           project.categoryLabel?.ar ||
                           project.categoryLabel?.en ||
@@ -359,7 +351,7 @@ export const ProjectExplorer: React.FC<ProjectExplorerProps> = ({
                       </span>
                       {project.featured && (
                         <span
-                          className="p-1 rounded-lg bg-amber-500/90 text-slate-950 shadow-xs"
+                          className="p-1.5 rounded-full bg-amber-400/95 text-slate-950 shadow-sm"
                           title={isRtl ? 'مشروع مميز' : 'Featured Project'}
                         >
                           <Star className="w-2.5 h-2.5 fill-current" />
@@ -367,17 +359,17 @@ export const ProjectExplorer: React.FC<ProjectExplorerProps> = ({
                       )}
                     </div>
 
-                    {/* Year Badge */}
-                    <div className="absolute top-2.5 end-2.5">
-                      <span className="px-2 py-0.5 rounded-lg text-[10px] font-mono bg-slate-900/75 dark:bg-[#08090B]/75 backdrop-blur-md text-slate-200 dark:text-[#9297A3] border border-white/10">
+                    {/* Year */}
+                    <div className="absolute top-3 end-3">
+                      <span className="px-2.5 py-1 rounded-full text-[10px] font-mono tabular-nums bg-[#051818]/85 backdrop-blur-md text-emerald-100/85 border border-emerald-400/20">
                         {project.year}
                       </span>
                     </div>
 
                     {/* Multi-Image Indicator */}
                     {Array.isArray(project.gallery) && project.gallery.filter(Boolean).length > 0 && (
-                      <div className="absolute bottom-2.5 end-2.5">
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-slate-900/80 dark:bg-black/75 backdrop-blur-md text-white text-[10px] font-bold border border-white/15">
+                      <div className="absolute bottom-3 end-3">
+                        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#051818]/85 backdrop-blur-md text-white text-[10px] font-bold border border-emerald-400/30">
                           <Images className="w-3 h-3 text-emerald-300" />
                           <span>{1 + project.gallery.filter((u) => u && u !== project.image).length}</span>
                         </span>
@@ -385,17 +377,17 @@ export const ProjectExplorer: React.FC<ProjectExplorerProps> = ({
                     )}
                   </div>
 
-                  {/* Compact Card Content */}
-                  <div className="p-3.5 sm:p-4 flex-1 flex flex-col justify-between">
+                  {/* Card Content Body */}
+                  <div className="p-5 flex-1 flex flex-col justify-between">
                     <div>
-                      <h3 className="text-sm sm:text-[15px] font-bold text-slate-900 dark:text-white tracking-tight leading-snug line-clamp-1 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors font-arabic">
+                      <h3 className="text-base font-bold text-slate-900 dark:text-white tracking-tight leading-snug line-clamp-1 group-hover:text-emerald-600 dark:group-hover:text-emerald-300 transition-colors font-arabic">
                         {project.title?.[language] ||
                           project.title?.ar ||
                           project.title?.en ||
                           ''}
                       </h3>
 
-                      <p className="text-[11px] sm:text-xs text-slate-600 dark:text-[#9297A3] mt-1.5 line-clamp-2 leading-relaxed">
+                      <p className="text-xs sm:text-[13px] text-slate-600 dark:text-emerald-100/65 mt-2 line-clamp-2 leading-relaxed">
                         {project.shortDescription?.[language] ||
                           project.shortDescription?.ar ||
                           project.shortDescription?.en ||
@@ -403,35 +395,38 @@ export const ProjectExplorer: React.FC<ProjectExplorerProps> = ({
                       </p>
                     </div>
 
-                    {/* Tech Stack & Compact Action Row */}
-                    <div className="mt-3 pt-2.5 border-t border-slate-100 dark:border-white/5 space-y-2.5">
-                      <div className="flex flex-wrap gap-1">
-                        {(project.technologies || []).slice(0, 3).map((tech, idx) => (
-                          <span
-                            key={idx}
-                            className="px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-[#08090B] text-[10px] font-mono text-slate-600 dark:text-[#9297A3] border border-slate-200/80 dark:border-white/5"
-                          >
-                            {tech}
-                          </span>
-                        ))}
-                        {(project.technologies || []).length > 3 && (
-                          <span className="px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-[#08090B] text-[10px] font-mono text-slate-500 dark:text-zinc-500 border border-slate-200/80 dark:border-white/5">
-                            +{project.technologies.length - 3}
-                          </span>
-                        )}
-                      </div>
+                    {/* Tech Metadata & Action Row */}
+                    <div className="mt-4 pt-3.5 border-t border-slate-200/70 dark:border-emerald-400/15 space-y-3">
+                      {(project.technologies || []).length > 0 && (
+                        <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[11px] font-mono text-slate-500 dark:text-emerald-200/60">
+                          {(project.technologies || []).slice(0, 3).map((tech, idx) => (
+                            <React.Fragment key={idx}>
+                              {idx > 0 && <span className="opacity-45">·</span>}
+                              <span>{tech}</span>
+                            </React.Fragment>
+                          ))}
+                          {(project.technologies || []).length > 3 && (
+                            <>
+                              <span className="opacity-45">·</span>
+                              <span className="text-emerald-600 dark:text-emerald-400 font-semibold">
+                                +{project.technologies.length - 3}
+                              </span>
+                            </>
+                          )}
+                        </div>
+                      )}
 
-                      <div className="flex items-center gap-1.5">
+                      <div className="flex items-center justify-between gap-2">
                         <button
                           type="button"
                           onClick={(e) => {
                             e.stopPropagation();
                             setActiveProject(project);
                           }}
-                          className="flex-1 inline-flex items-center justify-between px-3 py-2 rounded-xl bg-emerald-50 dark:bg-emerald-600/10 hover:bg-emerald-600 text-emerald-700 dark:text-emerald-400 hover:text-white text-[11px] font-bold transition-all border border-emerald-200 dark:border-emerald-500/20 cursor-pointer"
+                          className="inline-flex items-center gap-1.5 text-xs font-extrabold text-emerald-600 dark:text-emerald-400 group-hover:text-emerald-500 dark:group-hover:text-emerald-300 transition-colors cursor-pointer"
                         >
                           <span>{t.work.viewProject}</span>
-                          <ArrowIcon className="w-3.5 h-3.5" />
+                          <ArrowIcon className="w-3.5 h-3.5 transition-transform group-hover:-translate-x-0.5 rtl:group-hover:-translate-x-0.5 ltr:group-hover:translate-x-0.5" />
                         </button>
 
                         {project.demoUrl && (
@@ -441,7 +436,7 @@ export const ProjectExplorer: React.FC<ProjectExplorerProps> = ({
                             rel="noopener noreferrer"
                             onClick={(e) => e.stopPropagation()}
                             title={t.work.liveDemo}
-                            className="p-2 rounded-xl bg-slate-100 dark:bg-white/5 hover:bg-emerald-600 text-slate-600 dark:text-zinc-300 hover:text-white border border-slate-200 dark:border-white/10 transition-colors shrink-0"
+                            className="p-2 rounded-full bg-slate-100 dark:bg-emerald-400/10 hover:bg-emerald-500 text-slate-600 dark:text-emerald-300 hover:text-white border border-slate-200 dark:border-emerald-400/25 transition-colors shrink-0"
                           >
                             <ExternalLink className="w-3.5 h-3.5" />
                           </a>
@@ -456,8 +451,8 @@ export const ProjectExplorer: React.FC<ProjectExplorerProps> = ({
 
           {/* Home Preview Footer CTA -> Dedicated Projects Page */}
           {isPreview && onViewAllClick && (
-            <div className="mt-8 sm:mt-10 flex flex-col items-center justify-center gap-3">
-              <div className="text-xs text-slate-500 dark:text-zinc-400 font-mono">
+            <div className="mt-9 sm:mt-11 flex flex-col items-center justify-center gap-3">
+              <div className="text-xs text-slate-500 dark:text-emerald-100/60 font-mono tabular-nums">
                 {t.work.showingProjects}{' '}
                 <strong className="text-slate-900 dark:text-white font-bold">
                   {displayedProjects.length}
@@ -472,10 +467,10 @@ export const ProjectExplorer: React.FC<ProjectExplorerProps> = ({
               <button
                 type="button"
                 onClick={onViewAllClick}
-                className="group inline-flex items-center gap-2.5 px-6 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs sm:text-sm shadow-lg shadow-emerald-950/30 hover:-translate-y-0.5 active:translate-y-0 transition-all border border-emerald-400/30 cursor-pointer"
+                className="group inline-flex items-center gap-2.5 px-7 py-3 rounded-full emerald-cta-btn text-white font-bold text-xs sm:text-sm cursor-pointer keep-white"
               >
-                <Layers className="w-4 h-4 text-emerald-100 group-hover:rotate-6 transition-transform" />
-                <span>
+                <Layers className="w-4 h-4 text-white" />
+                <span className="text-white">
                   {remainingCount > 0
                     ? isRtl
                       ? `المزيد من المشاريع (+${remainingCount})`
@@ -484,7 +479,7 @@ export const ProjectExplorer: React.FC<ProjectExplorerProps> = ({
                     ? 'عرض صفحة المشاريع والفلاتر'
                     : 'Explore Projects Page & Filters'}
                 </span>
-                <ArrowIcon className="w-4 h-4 text-emerald-100 group-hover:translate-x-0.5 transition-transform" />
+                <ArrowIcon className="w-4 h-4 text-white" />
               </button>
             </div>
           )}

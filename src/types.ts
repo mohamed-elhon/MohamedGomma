@@ -509,6 +509,35 @@ export interface ContentProtectionConfig {
   };
 }
 
+export interface FloatingAppAdConfig {
+  enabled: boolean;
+  appId?: string;
+  badge?: {
+    ar: string;
+    en: string;
+  };
+  title?: {
+    ar: string;
+    en: string;
+  };
+  description?: {
+    ar: string;
+    en: string;
+  };
+  ctaText?: {
+    ar: string;
+    en: string;
+  };
+  customUrl?: string;
+  customImageUrl?: string;
+  iconUrl?: string;
+  position?: 'end' | 'start';
+  showOnPages?: 'all' | 'home';
+  delaySeconds?: number;
+  showScreenshots?: boolean;
+  updatedAt?: string;
+}
+
 export interface SiteSettings {
   siteName: {
     ar: string;
@@ -573,6 +602,7 @@ export interface SiteSettings {
     };
   };
   showFreeServicesSection?: boolean;
+  floatingAppAd?: FloatingAppAdConfig;
   currency?: 'USD' | 'EGP' | 'AED' | 'SAR' | string;
   siteUrl?: string;
 }

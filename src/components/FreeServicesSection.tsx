@@ -159,11 +159,11 @@ export const FreeServicesSection: React.FC<FreeServicesSectionProps> = ({
   return (
     <section
       id="free-services"
-      className="pt-10 pb-20 sm:pt-14 sm:pb-24 relative bg-slate-50 dark:bg-[#07080a] text-slate-900 dark:text-white overflow-hidden border-t border-b border-slate-200 dark:border-white/5"
+      className="pt-10 pb-20 sm:pt-14 sm:pb-24 relative text-slate-900 dark:text-white overflow-hidden"
     >
       {/* Glow Effects */}
-      <div className="absolute -top-40 start-1/4 w-96 h-96 bg-emerald-600/10 rounded-full blur-[120px] pointer-events-none" />
-      <div className="absolute -bottom-40 end-1/4 w-96 h-96 bg-teal-600/10 rounded-full blur-[120px] pointer-events-none" />
+      <div className="absolute -top-40 start-1/4 w-96 h-96 bg-emerald-500/12 rounded-full blur-[120px] pointer-events-none" />
+      <div className="absolute -bottom-40 end-1/4 w-96 h-96 bg-teal-500/12 rounded-full blur-[120px] pointer-events-none" />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         
@@ -220,10 +220,10 @@ export const FreeServicesSection: React.FC<FreeServicesSectionProps> = ({
           >
             <button
               onClick={() => setActiveFilter('all')}
-              className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+              className={`px-4 py-2 rounded-full text-xs font-bold transition-all cursor-pointer ${
                 activeFilter === 'all'
-                  ? 'bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-lg shadow-emerald-950/40 scale-105 keep-white'
-                  : 'bg-white dark:bg-[#111318] text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white border border-slate-200 dark:border-white/10 hover:border-slate-300 dark:hover:border-white/20 shadow-sm'
+                  ? 'bg-gradient-to-r from-emerald-500 to-teal-400 text-[#041312] font-extrabold shadow-[0_0_20px_-4px_rgba(16,185,129,0.55)] keep-obsidian'
+                  : 'bg-white dark:bg-[#071618] text-slate-600 dark:text-emerald-100/70 hover:text-slate-900 dark:hover:text-white border border-slate-200 dark:border-emerald-400/20 hover:border-emerald-400/45 shadow-xs'
               }`}
             >
               {isAr ? 'كافة الخدمات المجانية' : 'All Free Services'} ({publishedServices.length})
@@ -231,57 +231,57 @@ export const FreeServicesSection: React.FC<FreeServicesSectionProps> = ({
 
             <button
               onClick={() => setActiveFilter('100_free')}
-              className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
+              className={`px-4 py-2 rounded-full text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
                 activeFilter === '100_free'
-                  ? 'bg-emerald-600 text-white shadow-lg shadow-emerald-950/40 scale-105 keep-white'
-                  : 'bg-white dark:bg-[#111318] text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white border border-slate-200 dark:border-white/10 hover:border-slate-300 dark:hover:border-white/20 shadow-sm'
+                  ? 'bg-gradient-to-r from-emerald-500 to-teal-400 text-[#041312] font-extrabold shadow-[0_0_20px_-4px_rgba(16,185,129,0.55)] keep-obsidian'
+                  : 'bg-white dark:bg-[#071618] text-slate-600 dark:text-emerald-100/70 hover:text-slate-900 dark:hover:text-white border border-slate-200 dark:border-emerald-400/20 hover:border-emerald-400/45 shadow-xs'
               }`}
             >
-              <Gift className="w-3.5 h-3.5 text-emerald-400" />
+              <Gift className="w-3.5 h-3.5" />
               <span>{isAr ? 'مجانية بالكامل (100% Free)' : '100% Free'}</span>
             </button>
 
             <button
               onClick={() => setActiveFilter('partially_free')}
-              className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
+              className={`px-4 py-2 rounded-full text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
                 activeFilter === 'partially_free'
-                  ? 'bg-cyan-600 text-white shadow-lg shadow-cyan-950/40 scale-105 keep-white'
-                  : 'bg-white dark:bg-[#111318] text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white border border-slate-200 dark:border-white/10 hover:border-slate-300 dark:hover:border-white/20 shadow-sm'
+                  ? 'bg-gradient-to-r from-teal-500 to-cyan-400 text-[#041312] font-extrabold shadow-[0_0_20px_-4px_rgba(20,184,166,0.5)] keep-obsidian'
+                  : 'bg-white dark:bg-[#071618] text-slate-600 dark:text-emerald-100/70 hover:text-slate-900 dark:hover:text-white border border-slate-200 dark:border-emerald-400/20 hover:border-emerald-400/45 shadow-xs'
               }`}
             >
-              <Sparkles className="w-3.5 h-3.5 text-cyan-400" />
+              <Sparkles className="w-3.5 h-3.5" />
               <span>{isAr ? 'مجاناً جزئياً (Freemium)' : 'Freemium'}</span>
             </button>
 
             <button
               onClick={() => setActiveFilter('trial')}
-              className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
+              className={`px-4 py-2 rounded-full text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
                 activeFilter === 'trial'
-                  ? 'bg-purple-600 text-white shadow-lg shadow-purple-950/40 scale-105 keep-white'
-                  : 'bg-white dark:bg-[#111318] text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white border border-slate-200 dark:border-white/10 hover:border-slate-300 dark:hover:border-white/20 shadow-sm'
+                  ? 'bg-emerald-600 text-white shadow-lg keep-white'
+                  : 'bg-white dark:bg-[#071618] text-slate-600 dark:text-emerald-100/70 hover:text-slate-900 dark:hover:text-white border border-slate-200 dark:border-emerald-400/20 hover:border-emerald-400/45 shadow-xs'
               }`}
             >
-              <Clock className="w-3.5 h-3.5 text-purple-400" />
+              <Clock className="w-3.5 h-3.5" />
               <span>{isAr ? 'نسخ تجريبية (Trial)' : 'Trial Tier'}</span>
             </button>
           </motion.div>
         </div>
 
         {/* Services Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {filteredServices.map((service, index) => {
             const IconComponent = iconMap[service.iconName] || Gift;
             return (
               <motion.div
                 key={service.id}
-                initial={{ opacity: 0, y: 25 }}
+                initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
-                transition={{ duration: 0.5, delay: index * 0.1 }}
-                className="group relative bg-white dark:bg-[#0e1015] rounded-3xl border border-slate-200 dark:border-white/10 hover:border-emerald-500/40 transition-all duration-500 flex flex-col overflow-hidden shadow-sm dark:shadow-xl hover:shadow-xl hover:shadow-emerald-950/20"
+                transition={{ duration: 0.45, delay: Math.min(index * 0.08, 0.28) }}
+                className="group relative emerald-glass-card glass-card-hover rounded-3xl flex flex-col overflow-hidden"
               >
                 {/* Hero Image & Floating Tags */}
-                <div className="relative h-52 w-full overflow-hidden bg-slate-100 dark:bg-[#08090B] border-b border-slate-200 dark:border-white/10 flex items-center justify-center p-2">
+                <div className="relative h-52 w-full overflow-hidden bg-slate-100 dark:bg-[#040D0F] border-b border-slate-200 dark:border-emerald-400/15 flex items-center justify-center p-2.5">
                   <img
                     src={service.image}
                     alt={service.title[language] || service.title.ar}
@@ -403,14 +403,14 @@ export const FreeServicesSection: React.FC<FreeServicesSectionProps> = ({
       <AnimatePresence>
         {selectedService && (
           <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 dark:bg-black/85 backdrop-blur-md overflow-y-auto">
-            <motion.div
+              <motion.div
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
-              className="relative w-full max-w-2xl bg-white dark:bg-[#0e1015] rounded-3xl border border-slate-200 dark:border-white/10 shadow-2xl overflow-hidden my-8 text-slate-900 dark:text-white"
+              className="relative w-full max-w-2xl bg-white dark:bg-[#071618] rounded-3xl border border-slate-200 dark:border-emerald-400/25 shadow-2xl overflow-hidden my-8 text-slate-900 dark:text-white"
             >
               {/* Modal Image Header (Full Uncropped Image) */}
-              <div className="relative w-full bg-slate-100 dark:bg-[#08090B] border-b border-slate-200 dark:border-white/10 flex items-center justify-center p-3">
+              <div className="relative w-full bg-slate-100 dark:bg-[#040D0F] border-b border-slate-200 dark:border-emerald-400/15 flex items-center justify-center p-3">
                 <img
                   src={selectedService.image}
                   alt={selectedService.title[language] || selectedService.title.ar}

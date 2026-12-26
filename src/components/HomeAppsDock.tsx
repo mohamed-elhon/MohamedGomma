@@ -44,22 +44,25 @@ export const HomeAppsDock: React.FC<HomeAppsDockProps> = ({
   if (publishedApps.length === 0) return null;
 
   return (
-    <section className="pb-8 sm:pb-12 max-w-7xl mx-auto px-4 sm:px-6 relative z-20">
-      <div className="rounded-2xl bg-white/90 dark:bg-[#111318]/90 backdrop-blur-md border border-slate-200 dark:border-white/[0.08] px-4 py-5 sm:px-6 sm:py-6 shadow-xs dark:shadow-none overflow-visible flex flex-col items-center text-center">
+    <section className="pb-10 sm:pb-14 max-w-7xl mx-auto px-4 sm:px-6 relative z-20">
+      <div className="relative rounded-3xl emerald-glass-card px-5 py-6 sm:px-8 sm:py-7 overflow-visible flex flex-col items-center text-center">
+        {/* Top subtle emerald edge glint */}
+        <div className="pointer-events-none absolute inset-x-16 top-0 h-px bg-gradient-to-r from-transparent via-emerald-400/55 to-transparent" />
+
         {/* Centered Header */}
-        <div className="flex flex-col items-center gap-1.5 mb-5">
-          <div className="inline-flex items-center gap-2">
-            <div className="w-8 h-8 rounded-xl bg-indigo-500/10 border border-indigo-500/25 flex items-center justify-center text-indigo-600 dark:text-indigo-400 shrink-0">
+        <div className="flex flex-col items-center gap-1.5 mb-6">
+          <div className="inline-flex items-center gap-2.5">
+            <div className="w-8 h-8 rounded-xl bg-emerald-500/12 border border-emerald-400/30 flex items-center justify-center text-emerald-600 dark:text-emerald-300 shrink-0">
               <AppWindow className="w-4 h-4" />
             </div>
-            <h2 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white font-arabic">
+            <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white font-arabic">
               {isAr ? 'البرامج والتطبيقات' : 'Software & Apps'}
             </h2>
-            <span className="text-[11px] font-mono text-slate-500 dark:text-[#9297A3]">
+            <span className="text-xs font-mono font-semibold text-emerald-600 dark:text-emerald-400">
               ({publishedApps.length})
             </span>
           </div>
-          <p className="text-[11px] text-slate-500 dark:text-[#9297A3]">
+          <p className="text-xs text-slate-600 dark:text-emerald-100/65 max-w-xl">
             {isAr
               ? 'مرّر على أي أيقونة لمعرفة الاسم واضغط لفتح التطبيق وتفاصيله مباشرة'
               : 'Hover over any icon to preview its name and click to view full app details'}
@@ -67,7 +70,7 @@ export const HomeAppsDock: React.FC<HomeAppsDockProps> = ({
         </div>
 
         {/* Centered Interactive Small App Icons Strip */}
-        <div className="w-full flex flex-wrap items-center justify-center gap-3 sm:gap-4">
+        <div className="w-full flex flex-wrap items-center justify-center gap-3.5 sm:gap-4">
           {publishedApps.map((app) => {
             const title = isAr ? app.name.ar : app.name.en || app.name.ar;
             const catName = app.categoryId ? categoryMap.get(app.categoryId) : undefined;
@@ -80,7 +83,7 @@ export const HomeAppsDock: React.FC<HomeAppsDockProps> = ({
                 onClick={() => onOpenApp(app.id)}
                 aria-label={title}
                 title={title}
-                className="group relative w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-slate-100 dark:bg-[#08090B] border border-slate-200 dark:border-white/10 hover:border-indigo-500/60 dark:hover:border-indigo-400/60 hover:-translate-y-1 hover:shadow-lg hover:shadow-indigo-500/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 transition-all duration-200 flex items-center justify-center p-1.5 cursor-pointer"
+                className="group relative w-13 h-13 sm:w-14 sm:h-14 rounded-2xl bg-slate-100/90 dark:bg-[#040E10] border border-slate-200 dark:border-emerald-400/25 hover:border-emerald-400/75 hover:-translate-y-1.5 hover:shadow-[0_12px_28px_-8px_rgba(16,185,129,0.45)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 transition-all duration-200 flex items-center justify-center p-1.5 cursor-pointer"
               >
                 <img
                   src={iconSrc}
@@ -98,15 +101,15 @@ export const HomeAppsDock: React.FC<HomeAppsDockProps> = ({
                 {/* Hover / Focus Floating Name Tooltip */}
                 <span
                   role="tooltip"
-                  className="pointer-events-none absolute bottom-full left-1/2 -translate-x-1/2 mb-2.5 z-40 opacity-0 scale-95 translate-y-1 group-hover:opacity-100 group-hover:scale-100 group-hover:translate-y-0 group-focus-visible:opacity-100 group-focus-visible:scale-100 group-focus-visible:translate-y-0 transition-all duration-150 whitespace-nowrap px-3 py-1.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-950 shadow-xl border border-white/10 dark:border-slate-200 flex flex-col items-center"
+                  className="pointer-events-none absolute bottom-full left-1/2 -translate-x-1/2 mb-2.5 z-40 opacity-0 scale-95 translate-y-1 group-hover:opacity-100 group-hover:scale-100 group-hover:translate-y-0 group-focus-visible:opacity-100 group-focus-visible:scale-100 group-focus-visible:translate-y-0 transition-all duration-150 whitespace-nowrap px-3.5 py-1.5 rounded-xl bg-slate-900 dark:bg-[#071A1D] text-white shadow-xl border border-emerald-400/35 flex flex-col items-center"
                 >
-                  <span className="text-xs font-bold leading-tight">{title}</span>
+                  <span className="text-xs font-bold leading-tight text-white">{title}</span>
                   {catName && (
-                    <span className="text-[10px] opacity-75 font-medium mt-0.5 leading-tight">
+                    <span className="text-[10px] text-emerald-300 font-medium mt-0.5 leading-tight">
                       {catName}
                     </span>
                   )}
-                  <span className="absolute top-full left-1/2 -translate-x-1/2 -mt-1 w-2 h-2 rotate-45 bg-slate-900 dark:bg-white" />
+                  <span className="absolute top-full left-1/2 -translate-x-1/2 -mt-1 w-2 h-2 rotate-45 bg-slate-900 dark:bg-[#071A1D] border-b border-e border-emerald-400/35" />
                 </span>
               </button>
             );
@@ -114,11 +117,11 @@ export const HomeAppsDock: React.FC<HomeAppsDockProps> = ({
         </div>
 
         {/* Centered View All Action */}
-        <div className="mt-5">
+        <div className="mt-6">
           <button
             type="button"
             onClick={onViewAllApps}
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-indigo-50 dark:bg-white/[0.05] dark:hover:bg-indigo-500/15 text-slate-700 dark:text-slate-200 hover:text-indigo-600 dark:hover:text-indigo-300 border border-slate-200 dark:border-white/10 text-xs font-bold transition-colors cursor-pointer"
+            className="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 dark:border-emerald-400/35 text-xs font-bold transition-all hover:shadow-[0_0_20px_-6px_rgba(16,185,129,0.45)] cursor-pointer"
           >
             <span>{isAr ? 'عرض جميع البرامج والتطبيقات' : 'View All Software & Apps'}</span>
             <ArrowIcon className="w-3.5 h-3.5" />
