@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import {
   X,
@@ -7,8 +7,8 @@ import {
   Check,
   Search,
   Link2,
-  Trash2,
-  ExternalLink,
+  Loader2,
+  Images,
 } from 'lucide-react';
 import { useCms } from '../../context/CmsContext';
 import { cmsService } from '../../services/cmsService';
@@ -19,6 +19,9 @@ interface MediaPickerModalProps {
   isOpen: boolean;
   onClose: () => void;
   onSelectImage: (url: string) => void;
+  onSelectMultiple?: (urls: string[]) => void;
+  multiple?: boolean;
+  selectedUrls?: string[];
   title?: string;
   language?: Language;
 }
@@ -27,6 +30,9 @@ export const MediaPickerModal: React.FC<MediaPickerModalProps> = ({
   isOpen,
   onClose,
   onSelectImage,
+  onSelectMultiple,
+  multiple = false,
+  selectedUrls = [],
   title,
   language = 'ar',
 }) => {
@@ -34,9 +40,19 @@ export const MediaPickerModal: React.FC<MediaPickerModalProps> = ({
   const [activeTab, setActiveTab] = useState<'library' | 'upload' | 'url'>('library');
   const [searchQuery, setSearchQuery] = useState('');
   const [customUrl, setCustomUrl] = useState('');
+  const [pickedUrls, setPickedUrls] = useState<string[]>([]);
   const [isUploading, setIsUploading] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState<{ current: number; total: number } | null>(null);
   const [dragActive, setDragActive] = useState(false);
   const isAr = language === 'ar';
+
+  useEffect(() => {
+    if (isOpen) {
+      setPickedUrls([]);
+      setCustomUrl('');
+      setUploadProgress(null);
+    }
+  }, [isOpen]);
 
   if (!isOpen) return null;
 
@@ -44,61 +60,131 @@ export const MediaPickerModal: React.FC<MediaPickerModalProps> = ({
     m.name.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
-  const handleFileUpload = async (file: File) => {
-    // Validation
-    const validTypes = ['image/jpeg', 'image/png', 'image/webp', 'image/svg+xml', 'image/gif', 'application/pdf'];
-    if (!validTypes.includes(file.type) && !file.type.startsWith('image/')) {
-      showToast(
-        isAr ? 'يرجى اختيار ملف صورة صالح (JPEG, PNG, WEBP, SVG).' : 'Please select a valid image file.',
-        'error'
-      );
-      return;
-    }
+  const togglePickedUrl = (url: string) => {
+    setPickedUrls((prev) =>
+      prev.includes(url) ? prev.filter((item) => item !== url) : [...prev, url]
+    );
+  };
 
+  const handleConfirmMultiple = () => {
+    if (pickedUrls.length === 0) return;
+    if (onSelectMultiple) {
+      onSelectMultiple(pickedUrls);
+    } else {
+      pickedUrls.forEach((url) => onSelectImage(url));
+    }
+    onClose();
+  };
+
+  const handleFilesUpload = async (fileList: File[]) => {
+    const validTypes = [
+      'image/jpeg',
+      'image/png',
+      'image/webp',
+      'image/svg+xml',
+      'image/gif',
+      'application/pdf',
+    ];
     const maxMB = settings?.uploadServer?.maxSizeMB || 20;
-    if (file.size > maxMB * 1024 * 1024) {
-      showToast(
-        isAr ? `حجم الملف يجب أن لا يتجاوز ${maxMB} ميغابايت.` : `File size must not exceed ${maxMB}MB.`,
-        'error'
-      );
-      return;
-    }
 
-    setIsUploading(true);
-
-    try {
-      const result = await uploadFileToPhpHost(file, settings?.uploadServer);
-      if (result.url) {
-        await cmsService.saveMediaAsset({
-          name: file.name.replace(/[^a-zA-Z0-9.-]/g, '_'),
-          url: result.url,
-          size: file.size,
-          type: file.type,
-          createdAt: new Date().toISOString(),
-        });
+    const filesToProcess = (multiple ? fileList : fileList.slice(0, 1)).filter((file) => {
+      if (!validTypes.includes(file.type) && !file.type.startsWith('image/')) {
+        showToast(
+          isAr ? `تم تجاهل ${file.name}: ليس ملف صورة صالح.` : `Skipped ${file.name}: invalid image file.`,
+          'error'
+        );
+        return false;
+      }
+      if (file.size > maxMB * 1024 * 1024) {
         showToast(
           isAr
-            ? result.source === 'remote-server'
-              ? 'تم رفع الصورة بنجاح إلى السيرفر (store.hea-eg.com)!'
-              : 'تم حفظ الصورة بنجاح!'
-            : 'Image uploaded successfully!',
+            ? `تم تجاهل ${file.name}: يتجاوز الحد الأقصى ${maxMB}MB.`
+            : `Skipped ${file.name}: exceeds ${maxMB}MB.`,
+          'error'
+        );
+        return false;
+      }
+      return true;
+    });
+
+    if (filesToProcess.length === 0) return;
+
+    setIsUploading(true);
+    setUploadProgress({ current: 0, total: filesToProcess.length });
+
+    const uploadedUrls: string[] = [];
+    try {
+      for (let i = 0; i < filesToProcess.length; i++) {
+        const file = filesToProcess[i];
+        setUploadProgress({ current: i + 1, total: filesToProcess.length });
+        const result = await uploadFileToPhpHost(file, settings?.uploadServer);
+        if (result.url) {
+          uploadedUrls.push(result.url);
+          await cmsService.saveMediaAsset({
+            name: file.name.replace(/[^a-zA-Z0-9.-]/g, '_'),
+            url: result.url,
+            size: file.size,
+            type: file.type,
+            createdAt: new Date().toISOString(),
+          });
+        }
+      }
+
+      if (uploadedUrls.length > 0) {
+        showToast(
+          isAr
+            ? uploadedUrls.length === 1
+              ? 'تم رفع الصورة بنجاح!'
+              : `تم رفع ${uploadedUrls.length} صور بنجاح!`
+            : `Uploaded ${uploadedUrls.length} image(s) successfully!`,
           'success'
         );
-        onSelectImage(result.url);
+
+        if (multiple && onSelectMultiple) {
+          onSelectMultiple(uploadedUrls);
+        } else {
+          uploadedUrls.forEach((url) => onSelectImage(url));
+        }
         onClose();
       }
-    } catch (err) {
-      showToast(isAr ? 'فشل رفع الصورة.' : 'Failed to upload image.', 'error');
+    } catch {
+      showToast(isAr ? 'فشل رفع بعض الصور.' : 'Failed to upload image(s).', 'error');
     } finally {
       setIsUploading(false);
+      setUploadProgress(null);
     }
   };
 
-  const handleCustomUrlSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!customUrl.trim()) return;
-    onSelectImage(customUrl.trim());
-    onClose();
+  const handleCustomUrlSubmit = () => {
+    const raw = customUrl.trim();
+    if (!raw) return;
+
+    if (multiple) {
+      const urls = Array.from(
+        new Set(
+          raw
+            .split(/[\n,]+/)
+            .map((line) => line.trim())
+            .filter((line) => /^https?:\/\//i.test(line))
+        )
+      );
+      if (urls.length === 0) {
+        showToast(
+          isAr ? 'يرجى إدخال رابط صورة صالح يبدأ بـ http أو https' : 'Please enter valid http(s) image URLs',
+          'error'
+        );
+        return;
+      }
+      if (onSelectMultiple) {
+        onSelectMultiple(urls);
+      } else {
+        urls.forEach((url) => onSelectImage(url));
+      }
+      onClose();
+    } else {
+      onSelectImage(raw);
+      onClose();
+    }
   };
 
   return (
@@ -121,12 +207,33 @@ export const MediaPickerModal: React.FC<MediaPickerModalProps> = ({
           {/* Header */}
           <div className="flex items-center justify-between px-5 sm:px-6 py-4 border-b border-white/5">
             <div className="flex items-center gap-2">
-              <ImageIcon className="w-5 h-5 text-indigo-400" />
-              <h3 className="text-base font-bold text-white font-arabic">
-                {title || (isAr ? 'مكتبة واختيار الوسائط' : 'Media Library & Picker')}
-              </h3>
+              {multiple ? (
+                <Images className="w-5 h-5 text-emerald-400" />
+              ) : (
+                <ImageIcon className="w-5 h-5 text-indigo-400" />
+              )}
+              <div>
+                <h3 className="text-base font-bold text-white font-arabic">
+                  {title ||
+                    (multiple
+                      ? isAr
+                        ? 'اختيار صور متعددة للمشروع'
+                        : 'Select Multiple Project Images'
+                      : isAr
+                      ? 'مكتبة واختيار الوسائط'
+                      : 'Media Library & Picker')}
+                </h3>
+                {multiple && (
+                  <p className="text-[11px] text-emerald-300/80">
+                    {isAr
+                      ? 'يمكنك تحديد أكثر من صورة دفعة واحدة أو رفع عدة صور معاً'
+                      : 'Click multiple images to select them at once, or upload a batch'}
+                  </p>
+                )}
+              </div>
             </div>
             <button
+              type="button"
               onClick={onClose}
               className="p-1.5 rounded-xl hover:bg-white/10 text-zinc-400 hover:text-white transition-colors"
             >
@@ -137,10 +244,11 @@ export const MediaPickerModal: React.FC<MediaPickerModalProps> = ({
           {/* Navigation Tabs */}
           <div className="flex items-center gap-2 px-5 sm:px-6 pt-3 border-b border-white/5 bg-[#08090B]">
             <button
+              type="button"
               onClick={() => setActiveTab('library')}
               className={`px-3 py-2 text-xs font-semibold border-b-2 transition-all ${
                 activeTab === 'library'
-                  ? 'border-indigo-500 text-indigo-400'
+                  ? 'border-emerald-400 text-emerald-400'
                   : 'border-transparent text-[#9297A3] hover:text-white'
               }`}
             >
@@ -148,25 +256,39 @@ export const MediaPickerModal: React.FC<MediaPickerModalProps> = ({
             </button>
 
             <button
+              type="button"
               onClick={() => setActiveTab('upload')}
               className={`px-3 py-2 text-xs font-semibold border-b-2 transition-all ${
                 activeTab === 'upload'
-                  ? 'border-indigo-500 text-indigo-400'
+                  ? 'border-emerald-400 text-emerald-400'
                   : 'border-transparent text-[#9297A3] hover:text-white'
               }`}
             >
-              {isAr ? 'رفع ملف جديد' : 'Upload Image'}
+              {multiple
+                ? isAr
+                  ? 'رفع صور متعددة'
+                  : 'Upload Multiple'
+                : isAr
+                ? 'رفع ملف جديد'
+                : 'Upload Image'}
             </button>
 
             <button
+              type="button"
               onClick={() => setActiveTab('url')}
               className={`px-3 py-2 text-xs font-semibold border-b-2 transition-all ${
                 activeTab === 'url'
-                  ? 'border-indigo-500 text-indigo-400'
+                  ? 'border-emerald-400 text-emerald-400'
                   : 'border-transparent text-[#9297A3] hover:text-white'
               }`}
             >
-              {isAr ? 'رابط مباشر (URL)' : 'Direct URL'}
+              {multiple
+                ? isAr
+                  ? 'روابط مباشرة (URLs)'
+                  : 'Direct URLs'
+                : isAr
+                ? 'رابط مباشر (URL)'
+                : 'Direct URL'}
             </button>
           </div>
 
@@ -182,7 +304,7 @@ export const MediaPickerModal: React.FC<MediaPickerModalProps> = ({
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder={isAr ? 'البحث باسم الصورة...' : 'Search media by name...'}
-                    className="w-full ps-9 pe-4 py-2 rounded-xl bg-[#08090B] border border-white/10 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-indigo-500"
+                    className="w-full ps-9 pe-4 py-2 rounded-xl bg-[#08090B] border border-white/10 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-500"
                   />
                 </div>
 
@@ -192,42 +314,69 @@ export const MediaPickerModal: React.FC<MediaPickerModalProps> = ({
                     <p className="text-xs">
                       {isAr
                         ? 'لا توجد صور مخزنة بعد. يمكنك رفع صورة أو إدخال رابط مباشر.'
-                        : 'No media uploaded yet. You can upload a new image or paste a URL.'}
+                        : 'No media uploaded yet. You can upload new images or paste URLs.'}
                     </p>
                     <button
+                      type="button"
                       onClick={() => setActiveTab('upload')}
-                      className="px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition-colors"
+                      className="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition-colors"
                     >
-                      {isAr ? 'رفع صورة الآن' : 'Upload Image'}
+                      {isAr ? 'رفع صور الآن' : 'Upload Images'}
                     </button>
                   </div>
                 ) : (
                   <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                    {filteredMedia.map((asset) => (
-                      <div
-                        key={asset.id}
-                        className="group relative rounded-2xl bg-[#08090B] border border-white/5 overflow-hidden aspect-video cursor-pointer hover:border-indigo-500/50 transition-all flex items-center justify-center p-1.5"
-                        onClick={() => {
-                          onSelectImage(asset.url);
-                          onClose();
-                        }}
-                      >
-                        <img
-                          src={asset.url}
-                          alt={asset.name}
-                          className="w-full h-full object-contain group-hover:scale-[1.03] transition-transform"
-                          loading="lazy"
-                        />
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex flex-col justify-between p-2">
-                          <span className="self-end p-1 rounded-lg bg-indigo-600 text-white">
-                            <Check className="w-3.5 h-3.5" />
-                          </span>
-                          <span className="text-[10px] text-white font-mono truncate">
-                            {asset.name}
-                          </span>
+                    {filteredMedia.map((asset) => {
+                      const pickIndex = pickedUrls.indexOf(asset.url);
+                      const isPicked = pickIndex !== -1;
+                      const isAlreadyAdded = selectedUrls.includes(asset.url);
+
+                      return (
+                        <div
+                          key={asset.id}
+                          className={`group relative rounded-2xl bg-[#08090B] border overflow-hidden aspect-video cursor-pointer transition-all flex items-center justify-center p-1.5 ${
+                            isPicked
+                              ? 'border-emerald-400 ring-2 ring-emerald-400/40'
+                              : isAlreadyAdded
+                              ? 'border-indigo-400/50'
+                              : 'border-white/5 hover:border-emerald-400/50'
+                          }`}
+                          onClick={() => {
+                            if (multiple) {
+                              togglePickedUrl(asset.url);
+                            } else {
+                              onSelectImage(asset.url);
+                              onClose();
+                            }
+                          }}
+                        >
+                          <img
+                            src={asset.url}
+                            alt={asset.name}
+                            className="w-full h-full object-contain group-hover:scale-[1.03] transition-transform"
+                            loading="lazy"
+                          />
+
+                          {isAlreadyAdded && !isPicked && (
+                            <span className="absolute top-1.5 start-1.5 px-1.5 py-0.5 rounded-md bg-indigo-600/90 text-[10px] font-semibold text-white">
+                              {isAr ? 'مضافة' : 'Added'}
+                            </span>
+                          )}
+
+                          {isPicked && (
+                            <span className="absolute top-1.5 end-1.5 w-6 h-6 rounded-full bg-emerald-500 text-slate-950 text-[11px] font-extrabold flex items-center justify-center shadow-lg">
+                              {pickIndex + 1}
+                            </span>
+                          )}
+
+                          <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex flex-col justify-end p-2 pointer-events-none">
+                            <span className="text-[10px] text-white font-mono truncate">
+                              {asset.name}
+                            </span>
+                          </div>
                         </div>
-                      </div>
-                    ))}
+                      );
+                    })}
                   </div>
                 )}
               </div>
@@ -244,39 +393,71 @@ export const MediaPickerModal: React.FC<MediaPickerModalProps> = ({
                   onDrop={(e) => {
                     e.preventDefault();
                     setDragActive(false);
-                    if (e.dataTransfer.files?.[0]) {
-                      handleFileUpload(e.dataTransfer.files[0]);
+                    const files: File[] = e.dataTransfer.files ? Array.from(e.dataTransfer.files) : [];
+                    if (files.length > 0) {
+                      handleFilesUpload(files);
                     }
                   }}
                   className={`border-2 border-dashed rounded-3xl p-8 text-center space-y-3 transition-colors ${
                     dragActive
-                      ? 'border-indigo-500 bg-indigo-500/10'
+                      ? 'border-emerald-400 bg-emerald-500/10'
                       : 'border-white/10 hover:border-white/20 bg-[#08090B]'
                   }`}
                 >
-                  <div className="w-12 h-12 rounded-2xl bg-indigo-500/10 text-indigo-400 flex items-center justify-center mx-auto">
-                    <Upload className="w-6 h-6" />
+                  <div className="w-12 h-12 rounded-2xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center mx-auto">
+                    {isUploading ? (
+                      <Loader2 className="w-6 h-6 animate-spin" />
+                    ) : (
+                      <Upload className="w-6 h-6" />
+                    )}
                   </div>
                   <div>
                     <p className="text-xs font-bold text-white">
-                      {isAr ? 'اسحب وأفلت ملف الصورة هنا' : 'Drag & drop image here'}
+                      {multiple
+                        ? isAr
+                          ? 'اسحب وأفلت عدة صور هنا دفعة واحدة'
+                          : 'Drag & drop multiple images here'
+                        : isAr
+                        ? 'اسحب وأفلت ملف الصورة هنا'
+                        : 'Drag & drop image here'}
                     </p>
                     <p className="text-[11px] text-[#9297A3] mt-1">
-                      {isAr ? 'يدعم PNG, JPG, WEBP, SVG حتى 5MB' : 'Supports PNG, JPG, WEBP, SVG up to 5MB'}
+                      {uploadProgress
+                        ? isAr
+                          ? `جاري رفع الصورة ${uploadProgress.current} من ${uploadProgress.total}...`
+                          : `Uploading image ${uploadProgress.current} of ${uploadProgress.total}...`
+                        : isAr
+                        ? 'يدعم PNG, JPG, WEBP, SVG'
+                        : 'Supports PNG, JPG, WEBP, SVG'}
                     </p>
                   </div>
 
-                  <label className="inline-block px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold cursor-pointer transition-colors shadow-md shadow-indigo-900/30">
-                    <span>{isUploading ? (isAr ? 'جاري الرفع...' : 'Uploading...') : isAr ? 'استعراض من الجهاز' : 'Browse Computer'}</span>
+                  <label className="inline-block px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold cursor-pointer transition-colors shadow-md">
+                    <span>
+                      {isUploading
+                        ? isAr
+                          ? 'جاري الرفع...'
+                          : 'Uploading...'
+                        : multiple
+                        ? isAr
+                          ? 'اختيار صور من الجهاز'
+                          : 'Browse Multiple Images'
+                        : isAr
+                        ? 'استعراض من الجهاز'
+                        : 'Browse Computer'}
+                    </span>
                     <input
                       type="file"
                       accept="image/*"
+                      multiple={multiple}
                       className="hidden"
                       disabled={isUploading}
                       onChange={(e) => {
-                        if (e.target.files?.[0]) {
-                          handleFileUpload(e.target.files[0]);
+                        const files: File[] = e.target.files ? Array.from(e.target.files) : [];
+                        if (files.length > 0) {
+                          handleFilesUpload(files);
                         }
+                        e.target.value = '';
                       }}
                     />
                   </label>
@@ -285,25 +466,50 @@ export const MediaPickerModal: React.FC<MediaPickerModalProps> = ({
             )}
 
             {activeTab === 'url' && (
-              <form onSubmit={handleCustomUrlSubmit} className="space-y-4">
+              <div className="space-y-4">
                 <div className="space-y-1.5">
                   <label className="text-xs font-semibold text-zinc-300">
-                    {isAr ? 'أدخل رابط الصورة المباشر' : 'Direct Image URL'}
+                    {multiple
+                      ? isAr
+                        ? 'أدخل رابط صورة أو عدة روابط (كل رابط في سطر منفصل)'
+                        : 'Enter one or multiple image URLs (one per line)'
+                      : isAr
+                      ? 'أدخل رابط الصورة المباشر'
+                      : 'Direct Image URL'}
                   </label>
                   <div className="relative">
-                    <Link2 className="w-4 h-4 absolute start-3 top-1/2 -translate-y-1/2 text-[#9297A3]" />
-                    <input
-                      type="url"
-                      required
-                      value={customUrl}
-                      onChange={(e) => setCustomUrl(e.target.value)}
-                      placeholder="https://example.com/image.webp"
-                      className="w-full ps-9 pe-4 py-2.5 rounded-xl bg-[#08090B] border border-white/10 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-indigo-500"
-                    />
+                    {multiple ? (
+                      <textarea
+                        rows={4}
+                        dir="ltr"
+                        value={customUrl}
+                        onChange={(e) => setCustomUrl(e.target.value)}
+                        placeholder={'https://example.com/screen-1.webp\nhttps://example.com/screen-2.webp'}
+                        className="w-full px-4 py-2.5 rounded-xl bg-[#08090B] border border-white/10 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-500 font-mono"
+                      />
+                    ) : (
+                      <>
+                        <Link2 className="w-4 h-4 absolute start-3 top-1/2 -translate-y-1/2 text-[#9297A3]" />
+                        <input
+                          type="url"
+                          dir="ltr"
+                          value={customUrl}
+                          onChange={(e) => setCustomUrl(e.target.value)}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter') {
+                              e.preventDefault();
+                              handleCustomUrlSubmit();
+                            }
+                          }}
+                          placeholder="https://example.com/image.webp"
+                          className="w-full ps-9 pe-4 py-2.5 rounded-xl bg-[#08090B] border border-white/10 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-500"
+                        />
+                      </>
+                    )}
                   </div>
                 </div>
 
-                {customUrl && (
+                {!multiple && customUrl && (
                   <div className="rounded-2xl bg-[#08090B] border border-white/5 p-2 aspect-video max-h-40 overflow-hidden flex items-center justify-center">
                     <img
                       src={customUrl}
@@ -318,15 +524,61 @@ export const MediaPickerModal: React.FC<MediaPickerModalProps> = ({
 
                 <div className="flex justify-end gap-2">
                   <button
-                    type="submit"
-                    className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition-colors shadow-md shadow-indigo-900/30"
+                    type="button"
+                    onClick={handleCustomUrlSubmit}
+                    className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition-colors shadow-md"
                   >
-                    {isAr ? 'استخدام هذا الرابط' : 'Use This Image'}
+                    {multiple
+                      ? isAr
+                        ? 'إضافة الروابط للمعرض'
+                        : 'Add URLs to Gallery'
+                      : isAr
+                      ? 'استخدام هذا الرابط'
+                      : 'Use This Image'}
                   </button>
                 </div>
-              </form>
+              </div>
             )}
           </div>
+
+          {/* Multi-select Footer Bar */}
+          {multiple && activeTab === 'library' && (
+            <div className="px-5 sm:px-6 py-3.5 border-t border-white/10 bg-[#08090B] flex items-center justify-between gap-3">
+              <span className="text-xs text-zinc-300">
+                {pickedUrls.length > 0
+                  ? isAr
+                    ? `تم تحديد ${pickedUrls.length} صورة`
+                    : `${pickedUrls.length} image(s) selected`
+                  : isAr
+                  ? 'انقر على الصور التي تريد إضافتها'
+                  : 'Click images to select them'}
+              </span>
+              <div className="flex items-center gap-2">
+                {pickedUrls.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setPickedUrls([])}
+                    className="px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 text-zinc-300 text-xs font-semibold transition-colors"
+                  >
+                    {isAr ? 'مسح' : 'Clear'}
+                  </button>
+                )}
+                <button
+                  type="button"
+                  disabled={pickedUrls.length === 0}
+                  onClick={handleConfirmMultiple}
+                  className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-40 text-white text-xs font-bold transition-colors flex items-center gap-1.5"
+                >
+                  <Check className="w-3.5 h-3.5" />
+                  <span>
+                    {isAr
+                      ? `إضافة الصور المحددة (${pickedUrls.length})`
+                      : `Add Selected (${pickedUrls.length})`}
+                  </span>
+                </button>
+              </div>
+            </div>
+          )}
         </motion.div>
       </div>
     </AnimatePresence>
